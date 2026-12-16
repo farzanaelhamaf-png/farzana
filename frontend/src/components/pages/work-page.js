@@ -145,40 +145,6 @@ export default function ArbeidPage({ locale = "no" }) {
         </div>
       </section>
 
-      <section className="work-section" id="perspectives">
-        <SectionHeading
-          eyebrow={ui.sections.perspectivesEyebrow}
-          title={ui.sections.perspectives}
-          description={ui.sections.perspectivesDescription}
-        />
-        {perspectives.length ? (
-          <div className="work-perspectives-grid">
-            {perspectives.map((item, index) => (
-              <article className="work-perspectives-card" key={`${item.title}-${index}`}>
-                <div className="work-meta">
-                  {item.category && <span>{item.category}</span>}
-                  {item.year && <span>{item.year}</span>}
-                </div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                {item.link && (
-                  <a
-                    className="work-text-link"
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {ui.links.readPerspective} ↗
-                  </a>
-                )}
-              </article>
-            ))}
-          </div>
-        ) : (
-          <p className="work-perspectives-empty">{ui.sections.perspectivesEmpty}</p>
-        )}
-      </section>
-
       <section className="work-quote">
         <span className="work-eyebrow">{ui.sections.motivation}</span>
         <blockquote>
@@ -251,6 +217,40 @@ export default function ArbeidPage({ locale = "no" }) {
             </a>
           ))}
         </div>
+      </section>
+
+      <section className="work-section" id="perspectives">
+        <SectionHeading
+          eyebrow={ui.sections.perspectivesEyebrow}
+          title={ui.sections.perspectives}
+          description={ui.sections.perspectivesDescription}
+        />
+        {perspectives.length ? (
+          <div className="work-perspectives-grid">
+            {perspectives.map((item, index) => (
+              <article className="work-perspectives-card" key={`${item.title}-${index}`}>
+                <div className="work-meta">
+                  {item.category && <span>{item.category}</span>}
+                  {item.year && <span>{item.year}</span>}
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                {item.link && (
+                  <a
+                    className="work-text-link"
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {ui.links.readPerspective} ↗
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="work-perspectives-empty">{ui.sections.perspectivesEmpty}</p>
+        )}
       </section>
 
       <section className="work-contact">

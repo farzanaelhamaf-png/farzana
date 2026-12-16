@@ -63,7 +63,7 @@ const english = {
     sections: {
       perspective: 'PERSPECTIVE', knowledge: '01 / KNOWLEDGE', publications: 'Research & publications',
       publicationsDescription: 'Academic research, professional analysis and contributions to public knowledge.',
-      perspectivesEyebrow: 'OPINION · REFLECTION · UPDATES',
+      perspectivesEyebrow: '05 / OPINION · REFLECTION · UPDATES',
       perspectives: 'Perspectives & updates',
       perspectivesDescription: 'Opinion pieces, reflections and updates on the issues and ideas shaping my work.',
       perspectivesEmpty: 'New perspectives and updates will appear here.',
@@ -184,7 +184,7 @@ const dari = {
     sections: {
       perspective: 'دیدگاه', knowledge: '۰۱ / دانش', publications: 'پژوهش و نوشته‌ها',
       publicationsDescription: 'پژوهش دانشگاهی، تحلیل تخصصی و مشارکت در گسترش دانش عمومی.',
-      perspectivesEyebrow: 'نظر · تأمل · تازه‌ها',
+      perspectivesEyebrow: '۰۵ / نظر · تأمل · تازه‌ها',
       perspectives: 'دیدگاه‌ها و تازه‌ها',
       perspectivesDescription: 'یادداشت‌ها، تأملات و تازه‌هایی دربارهٔ موضوع‌ها و ایده‌هایی که کارم را شکل می‌دهند.',
       perspectivesEmpty: 'دیدگاه‌ها و تازه‌های جدید در اینجا منتشر خواهند شد.',
@@ -305,7 +305,7 @@ const pashto = {
     sections: {
       perspective: 'لیدلوری', knowledge: '۰۱ / پوهه', publications: 'څېړنه او خپرونې',
       publicationsDescription: 'اکاډمیکه څېړنه، مسلکي شننه او د عامه پوهې په پراختیا کې ونډه.',
-      perspectivesEyebrow: 'نظر · تأمل · تازه‌معلومات',
+      perspectivesEyebrow: '۰۵ / نظر · تأمل · تازه‌معلومات',
       perspectives: 'لیدلوري او تازه‌معلومات',
       perspectivesDescription: 'د هغو موضوعاتو او نظرونو په اړه نظرونه، تأملونه او تازه‌معلومات چې زما کار جوړوي.',
       perspectivesEmpty: 'نوي لیدلوري او تازه‌معلومات به دلته خپاره شي.',
@@ -378,7 +378,7 @@ const norwegian = {
     ...workDefaults,
     nav: { home: 'Hjem', about: 'Om meg', work: 'Arbeid', contact: 'Kontakt' },
     links: { explore: 'Utforsk publikasjoner ↓', experience: 'Se erfaring →', perspectives: 'Perspektiver & oppdateringer ↓', read: 'Les publikasjonen', readPerspective: 'Les mer', evidence: 'Se dokumentasjon ↗', contact: 'Ta kontakt ↗', home: 'Til forsiden ↑' },
-    sections: { perspective: 'PERSPEKTIV', knowledge: '01 / KUNNSKAP', publications: 'Forskning & publikasjoner', publicationsDescription: 'Akademisk forskning, faglige analyser og bidrag til offentlig kunnskapsutvikling.', perspectivesEyebrow: 'MENINGER · REFLEKSJONER · OPPDATERINGER', perspectives: 'Perspektiver & oppdateringer', perspectivesDescription: 'Meningsinnlegg, refleksjoner og oppdateringer om temaer og ideer som preger arbeidet mitt.', perspectivesEmpty: 'Nye perspektiver og oppdateringer publiseres her.', motivation: 'DET SOM DRIVER MEG', quote: 'Kunnskap får verdi når den bidrar til forståelse, deltakelse og muligheten til å skape endring.', practice: '02 / PRAKSIS', experience: 'Profesjonell erfaring', experienceDescription: 'Arbeid i politikk, utvikling, institusjoner og sivilsamfunn.', experienceStoryTitle: 'På tvers av lokalsamfunn, institusjoner og landegrenser', engagement: '03 / ENGASJEMENT', engagementTitle: 'Dialog, menneskerettigheter & samfunn', engagementDescription: 'Foredrag, fasilitering og engasjement i Norge og internasjonalt.', public: '04 / I OFFENTLIGHETEN', media: 'Intervjuer & mediebidrag', mediaDescription: 'Utvalgte intervjuer og omtaler om politikk, demokrati og menneskerettigheter.', collaboration: 'SAMARBEID', contactTitle: 'Har du en idé vi kan utvikle sammen?', contactText: 'Jeg er interessert i samarbeid innen forskning, menneskerettigheter, samfunnsutvikling, foredrag og dialog.', signature: 'FARZANA ELHAM KOCHAI', footer: '© {year} Farzana Elham Kochai', decoration: 'ARBEID & ENGASJEMENT' },
+    sections: { perspective: 'PERSPEKTIV', knowledge: '01 / KUNNSKAP', publications: 'Forskning & publikasjoner', publicationsDescription: 'Akademisk forskning, faglige analyser og bidrag til offentlig kunnskapsutvikling.', perspectivesEyebrow: '05 / MENINGER · REFLEKSJONER · OPPDATERINGER', perspectives: 'Perspektiver & oppdateringer', perspectivesDescription: 'Meningsinnlegg, refleksjoner og oppdateringer om temaer og ideer som preger arbeidet mitt.', perspectivesEmpty: 'Nye perspektiver og oppdateringer publiseres her.', motivation: 'DET SOM DRIVER MEG', quote: 'Kunnskap får verdi når den bidrar til forståelse, deltakelse og muligheten til å skape endring.', practice: '02 / PRAKSIS', experience: 'Profesjonell erfaring', experienceDescription: 'Arbeid i politikk, utvikling, institusjoner og sivilsamfunn.', experienceStoryTitle: 'På tvers av lokalsamfunn, institusjoner og landegrenser', engagement: '03 / ENGASJEMENT', engagementTitle: 'Dialog, menneskerettigheter & samfunn', engagementDescription: 'Foredrag, fasilitering og engasjement i Norge og internasjonalt.', public: '04 / I OFFENTLIGHETEN', media: 'Intervjuer & mediebidrag', mediaDescription: 'Utvalgte intervjuer og omtaler om politikk, demokrati og menneskerettigheter.', collaboration: 'SAMARBEID', contactTitle: 'Har du en idé vi kan utvikle sammen?', contactText: 'Jeg er interessert i samarbeid innen forskning, menneskerettigheter, samfunnsutvikling, foredrag og dialog.', signature: 'FARZANA ELHAM KOCHAI', footer: '© {year} Farzana Elham Kochai', decoration: 'ARBEID & ENGASJEMENT' },
     experienceStory: [
       'Reisen min begynte med en bekymring for menneskene rundt meg og ulikhetene jeg møtte, lenge før jeg forsto menneskerettigheter som et fagfelt.',
       'Gjennom årene formet denne bekymringen aktivismen min og utviklet seg til arbeid med fredsbygging, sivilsamfunn, institusjonsutvikling og parlamentarisk representasjon i Afghanistan.',
