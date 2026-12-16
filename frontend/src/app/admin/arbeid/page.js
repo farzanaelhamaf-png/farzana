@@ -20,6 +20,17 @@ const sections = [
     ],
   },
   {
+    key: "perspectives",
+    title: "Meningsinnlegg og oppdateringer",
+    fields: [
+      ["category", "Kategori"],
+      ["year", "År"],
+      ["title", "Tittel"],
+      ["description", "Beskrivelse"],
+      ["link", "Lenke"],
+    ],
+  },
+  {
     key: "experiences",
     title: "Profesjonell erfaring",
     fields: [
@@ -132,6 +143,9 @@ export default function WorkAdmin() {
           media: Array.isArray(data.content?.media)
             ? data.content.media
             : workDefaults.media,
+          perspectives: Array.isArray(data.content?.perspectives)
+            ? data.content.perspectives
+            : workDefaults.perspectives,
         });
       }
 
@@ -269,7 +283,8 @@ export default function WorkAdmin() {
         </h1>
 
         <p className="mb-10 text-stone-600">
-          Administrer publikasjoner, erfaring, prosjekter og mediebidrag.
+          Administrer publikasjoner, meningsinnlegg, oppdateringer, erfaring,
+          prosjekter og mediebidrag.
           Husk å lagre når du har gjort endringer.
         </p>
 

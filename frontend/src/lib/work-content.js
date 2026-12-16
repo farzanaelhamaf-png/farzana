@@ -51,6 +51,8 @@ export const workDefaults = {
     },
   ],
 
+  perspectives: [],
+
   experiences: [
     {
       years: "2019–2021",

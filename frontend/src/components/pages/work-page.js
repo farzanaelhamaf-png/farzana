@@ -23,7 +23,6 @@ export default function ArbeidPage({ locale = "no" }) {
   const [content, setContent] = useState(locale === "no" ? workDefaults : translated.work);
 
   useEffect(() => {
-    if (locale !== "no") return;
     let active = true;
 
     async function loadContent() {
@@ -42,10 +41,13 @@ export default function ArbeidPage({ locale = "no" }) {
       if (fetchError) {
         console.error(fetchError);
       } else if (data?.content) {
-        setContent({
-          ...workDefaults,
-          ...data.content,
-        });
+        const perspectives = Array.isArray(data.content.perspectives)
+          ? data.content.perspectives
+          : [];
+
+        setContent(previous => locale === "no"
+          ? { ...workDefaults, ...data.content, perspectives }
+          : { ...previous, perspectives });
       }
 
     }
@@ -72,6 +74,10 @@ export default function ArbeidPage({ locale = "no" }) {
     ? content.media
     : [];
 
+  const perspectives = Array.isArray(content.perspectives)
+    ? content.perspectives
+    : [];
+
   return (
     <main className="work-page">
       <SiteHeader locale={locale} currentPage="work" />
@@ -88,10 +94,11 @@ export default function ArbeidPage({ locale = "no" }) {
           <div className="work-hero-links">
             <a href="#publikasjoner">{ui.links.explore}</a>
             <a href="#erfaring">{ui.links.experience}</a>
+            <a href="#perspectives">{ui.links.perspectives}</a>
           </div>
         </div>
         <div className="work-hero-decoration" aria-hidden="true">
-          <span>01 / 04</span>
+          <span>01 / 05</span>
           <div />
           <span>{ui.sections.decoration}</span>
         </div>
@@ -136,6 +143,40 @@ export default function ArbeidPage({ locale = "no" }) {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="work-section" id="perspectives">
+        <SectionHeading
+          eyebrow={ui.sections.perspectivesEyebrow}
+          title={ui.sections.perspectives}
+          description={ui.sections.perspectivesDescription}
+        />
+        {perspectives.length ? (
+          <div className="work-perspectives-grid">
+            {perspectives.map((item, index) => (
+              <article className="work-perspectives-card" key={`${item.title}-${index}`}>
+                <div className="work-meta">
+                  {item.category && <span>{item.category}</span>}
+                  {item.year && <span>{item.year}</span>}
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+                {item.link && (
+                  <a
+                    className="work-text-link"
+                    href={item.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {ui.links.readPerspective} ↗
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="work-perspectives-empty">{ui.sections.perspectivesEmpty}</p>
+        )}
       </section>
 
       <section className="work-quote">
