@@ -75,6 +75,24 @@ const contactMessages = [{
   status: "new",
 }];
 
+function projectSiteContent(record, id, selection) {
+  if (selection === "content") return { id, content: record };
+
+  const projection = { id };
+  for (const column of (selection || "").split(",")) {
+    const [alias, expression] = column.includes(":")
+      ? column.split(":")
+      : [column, `content->${column}`];
+    const path = expression.split("->").slice(1).map(part => part.replace(/^"|"$/g, ""));
+    const value = path.reduce((current, part) => {
+      if (current == null) return undefined;
+      return Array.isArray(current) ? current[Number(part)] : current[part];
+    }, record);
+    if (value !== undefined) projection[alias] = value;
+  }
+  return projection;
+}
+
 export async function mockSupabase(page, { authenticated = false, isAdmin = true } = {}) {
   const state = {
     authenticated,
@@ -131,9 +149,14 @@ export async function mockSupabase(page, { authenticated = false, isAdmin = true
       const id = Number(url.searchParams.get("id")?.replace("eq.", ""));
       if (method === "GET") {
         const record = state.content[id];
+        const projection = projectSiteContent(
+          record,
+          id,
+          url.searchParams.get("select"),
+        );
         return route.fulfill({
           status: record ? 200 : 406,
-          json: record ? { id, content: record } : { message: "No rows found" },
+          json: record ? projection : { message: "No rows found" },
         });
       }
       if (method === "PATCH") {
@@ -199,11 +222,18 @@ export async function mockSupabase(page, { authenticated = false, isAdmin = true
   return state;
 }
 
-export async function loginAsAdmin(page, path = "/admin/dashboard") {
-  await page.goto("/admin");
-  await page.getByLabel("E-post").fill("admin@example.com");
-  await page.getByLabel("Passord").fill("test-password");
-  await page.getByRole("button", { name: "Logg inn" }).click();
-  await expect(page).toHaveURL(/\/admin\/dashboard$/);
-  if (path !== "/admin/dashboard") await page.goto(path);
+export async function loginAsAdmin(page, path = "/admin/dashboard", locale = "no") {
+  const credentials = {
+    en: { email: "Email", password: "Password", submit: "Log in" },
+    no: { email: "E-post", password: "Passord", submit: "Logg inn" },
+    "fa-af": { email: "ایمیل", password: "گذرواژه", submit: "ورود" },
+    ps: { email: "برېښنالیک", password: "پټ نوم", submit: "ننوتل" },
+  }[locale];
+
+  await page.goto(`/admin?locale=${locale}`);
+  await page.getByLabel(credentials.email).fill("admin@example.com");
+  await page.getByLabel(credentials.password).fill("test-password");
+  await page.getByRole("button", { name: credentials.submit }).click();
+  await expect(page).toHaveURL(new RegExp(`/admin/dashboard\\?locale=${locale}$`));
+  if (path !== "/admin/dashboard") await page.goto(`${path}?locale=${locale}`);
 }

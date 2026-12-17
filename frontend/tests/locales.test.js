@@ -1,46 +1,53 @@
 import { describe, expect, it } from 'vitest';
-import { getLocale, localePath, pageFromPath, pageMetadata } from '../src/lib/locales.js';
+import {
+  getLocale,
+  getPublicLocale,
+  localePath,
+  pageFromPath,
+  pageMetadata,
+  perspectiveArticlePath,
+  publicLocales,
+} from '../src/lib/locales.js';
 import { getTranslations, withCurrentEnglishAboutDefaults } from '../src/lib/site-translations.js';
 import { aboutDefaults, withCurrentAboutDefaults } from '../src/lib/about-content.js';
 
 describe('locale configuration', () => {
-  it('defines the requested locales and language directions', () => {
+  it('keeps Dari available to admin while exposing only active public languages', () => {
     expect(getLocale('en')).toMatchObject({ lang: 'en', dir: 'ltr' });
     expect(getLocale('no')).toMatchObject({ lang: 'nb-NO', dir: 'ltr' });
     expect(getLocale('fa-af')).toMatchObject({ lang: 'fa-AF', dir: 'rtl' });
     expect(getLocale('ps')).toMatchObject({ lang: 'ps-AF', dir: 'rtl' });
+    expect(getPublicLocale('fa-af')).toBeUndefined();
+    expect(publicLocales.map(locale => locale.code)).toEqual(['en', 'no', 'ps']);
   });
 
-  it('maps each page to its public URL in every language', () => {
+  it('maps pages to active public URLs and sends retired Dari links to English', () => {
     expect(localePath('en', 'home')).toBe('/');
     expect(localePath('no', 'home')).toBe('/no/');
-    expect(localePath('fa-af', 'about')).toBe('/fa-af/about');
+    expect(localePath('fa-af', 'about')).toBe('/about');
     expect(localePath('ps', 'contact')).toBe('/ps/contact');
+    expect(perspectiveArticlePath('en', 'article-1')).toBe('/perspectives/article-1');
+    expect(perspectiveArticlePath('ps', 'article-1')).toBe('/ps/perspectives/article-1');
     expect(pageFromPath('/no/arbeid')).toBe('work');
-    expect(pageFromPath('/fa-af/contact')).toBe('contact');
   });
 
-  it('generates canonical URLs and all localized hreflang alternatives', () => {
-    const metadata = pageMetadata('fa-af', 'about');
-    expect(metadata.alternates.canonical).toBe('/fa-af/about');
+  it('generates canonical URLs and hreflang alternatives only for active public languages', () => {
+    const metadata = pageMetadata('ps', 'about');
+    expect(metadata.alternates.canonical).toBe('/ps/about');
     expect(metadata.alternates.languages).toEqual({
-      'fa-AF': '/fa-af/about',
       en: '/about',
       'nb-NO': '/no/about',
       'ps-AF': '/ps/about',
       'x-default': '/about',
     });
-    expect(metadata.title).toContain('دربارهٔ من');
   });
 
-  it('uses the correct Dari name and excludes the incorrect surname everywhere', () => {
-    const dariMetadata = pageMetadata('fa-af', 'about');
-    const dariTranslations = getTranslations('fa-af');
-
-    expect(dariMetadata.title).toContain('فرزانه الهام کوچی');
-    expect(dariTranslations.common.copyright).toContain('فرزانه الهام کوچی');
-    expect(JSON.stringify(dariMetadata)).not.toContain('کوهستانی');
-    expect(JSON.stringify(dariTranslations)).not.toContain('کوهستانی');
+  it('falls back to English metadata and copy for the retired public locale', () => {
+    expect(pageMetadata('fa-af', 'about')).toMatchObject({
+      title: 'About | Farzana Elham Kochai',
+      alternates: { canonical: '/about' },
+    });
+    expect(getTranslations('fa-af')).toBe(getTranslations('en'));
   });
 
   it('uses accurate Pashto terms for dialogue facilitation and institutions', () => {
@@ -54,7 +61,7 @@ describe('locale configuration', () => {
   });
 
   it('provides translated content and contact topics for every locale', () => {
-    for (const locale of ['en', 'no', 'fa-af', 'ps']) {
+    for (const locale of ['en', 'no', 'ps']) {
       const translations = getTranslations(locale);
       expect(translations.home.headline).toBeTruthy();
       expect(translations.about.title).toBeTruthy();
@@ -76,7 +83,6 @@ describe('locale configuration', () => {
     expect(getTranslations('no').about.closing_paragraphs[1]).toBe(
       'Jeg ønsker muligheter til å utveksle ideer, dele perspektiver og skape noe sammen.',
     );
-    expect(getTranslations('fa-af').about.closing_paragraphs[1]).not.toContain('پژوهش، گفتگو و همکاری');
     expect(getTranslations('ps').about.closing_paragraphs[1]).not.toContain('څېړنې، خبرو اترو او همکارۍ');
   });
 

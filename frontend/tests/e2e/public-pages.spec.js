@@ -62,12 +62,44 @@ test("Norwegian work page shows publication, experience, engagement and media co
   await expect(page.getByText("Manara Magazine")).toBeVisible();
 });
 
+test("Pashto opinion articles use concise cards and render full Markdown on their own page", async ({ page }) => {
+  const mocks = await mockSupabase(page);
+  mocks.content[3].perspectiveArticles = [{
+    id: "pashto-opinion",
+    translations: {
+      ps: {
+        title: "د ټولنې او بدلون په اړه",
+        description: "د مقالې لنډه تشریح.",
+        body: "## د مقالې برخه\n\nدا **بشپړ** متن دی.\n\n> یوه مهمه وینا.",
+      },
+    },
+  }];
+
+  await page.goto("/ps/work");
+
+  const card = page.locator(".work-perspectives-card");
+  await expect(card.getByRole("link", { name: "د ټولنې او بدلون په اړه" }))
+    .toHaveAttribute("href", "/ps/perspectives/pashto-opinion");
+  await expect(card.getByText("د مقالې لنډه تشریح.")).toBeVisible();
+  await expect(card.getByText("دا بشپړ متن دی.")).toHaveCount(0);
+  await card.getByRole("link", { name: "د ټولنې او بدلون په اړه" }).click();
+
+  await expect(page).toHaveURL(/\/ps\/perspectives\/pashto-opinion$/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "د ټولنې او بدلون په اړه", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "د مقالې برخه", level: 2 })).toBeVisible();
+  await expect(page.locator(".markdown-article strong")).toHaveText("بشپړ");
+  await expect(page.locator(".markdown-article blockquote")).toContainText("یوه مهمه وینا.");
+  await expect(page.locator(".markdown-article")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator(".markdown-article")).toHaveCSS("text-align", "right");
+  await expect(page.locator(".markdown-article")).toHaveCSS("font-family", /Noto Naskh Arabic/);
+});
+
 test("professional experience narrative follows English source across all locales", async ({ page }) => {
   await mockSupabase(page);
   const locales = [
     { path: "/work", title: "Across communities, institutions and borders", phrase: "My journey began with a concern for the people around me" },
     { path: "/no/work", title: "På tvers av lokalsamfunn, institusjoner og landegrenser", phrase: "Reisen min begynte med en bekymring for menneskene rundt meg" },
-    { path: "/fa-af/work", title: "در میان جوامع، نهادها و مرزها", phrase: "مسیر من با نگرانی دربارهٔ مردم پیرامونم" },
     { path: "/ps/work", title: "د ټولنو، بنسټونو او پولو ترمنځ", phrase: "زما سفر د شاوخوا خلکو او هغو نابرابریو په اړه له اندېښنې پیل شو" },
   ];
 
@@ -123,13 +155,6 @@ test("translated about closing copy follows the English version", async ({ page 
       paragraph: "Arbeidet mitt på tvers av lokalsamfunn, institusjoner og landegrenser har brakt med seg ulike historier, perspektiver og erfaringer.",
       secondParagraph: "Jeg ønsker muligheter til å utveksle ideer, dele perspektiver og skape noe sammen.",
       button: "Ta kontakt",
-    },
-    {
-      path: "/fa-af/about",
-      title: "برای آنچه امکان‌پذیر است، فضا باز کنیم",
-      paragraph: "کار من در میان جوامع، نهادها و مرزها، روایت‌ها، دیدگاه‌ها و آموخته‌های گوناگونی را با هم پیوند داده است.",
-      secondParagraph: "از فرصت‌هایی برای تبادل نظر، شریک‌ساختن دیدگاه‌ها و آفرینش مشترک استقبال می‌کنم.",
-      button: "تماس بگیرید",
     },
     {
       path: "/ps/about",
@@ -256,16 +281,8 @@ test("contact form validates fields and reports a successful submission", async 
   await expect(page.getByLabel("Navn")).toHaveValue("");
 });
 
-test("Dari and Pashto pages render with localized language and right-to-left direction", async ({ page }) => {
+test("Pashto pages render with localized language and right-to-left direction", async ({ page }) => {
   await mockSupabase(page);
-  await page.goto("/fa-af");
-  await expect(page.locator("html")).toHaveAttribute("lang", "fa-AF");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { name: "در تلاش برای جامعه‌ای عادلانه‌تر، فراگیرتر و صلح‌آمیزتر" })).toBeVisible();
-  await expect(page.getByText("کار من تجربه در پارلمان، توسعهٔ نهادها، جامعهٔ مدنی و حقوق بشر را با پژوهش و تجربهٔ عملی گفتگو در ناروی پیوند می‌دهد.")).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "زبان" })).toBeVisible();
-  await expect(page.locator('link[rel="alternate"][hreflang="ps-AF"]')).toHaveAttribute("href", "https://farzana.no/ps/");
-
   await page.goto("/ps");
   await expect(page.locator("html")).toHaveAttribute("lang", "ps-AF");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -273,9 +290,22 @@ test("Dari and Pashto pages render with localized language and right-to-left dir
   await expect(page.getByText("زما کار په پارلماني چارو، د بنسټونو پراختیا، مدني ټولنې او بشري حقونو کې تجربه، په ناروې کې له څېړنې او د خبرو اترو له عملي تجربې سره یوځای کوي.")).toBeVisible();
 });
 
+test("Dari public URLs redirect to the English equivalent", async ({ page }) => {
+  await mockSupabase(page);
+  await page.goto("/fa-af/work");
+
+  await expect(page).toHaveURL(/\/work$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { name: "Work that builds bridges." })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Language" }).locator("option")).toHaveCount(3);
+  await expect(page.getByRole("option", { name: "Dari" })).toHaveCount(0);
+});
+
 test("language selector preserves the current page when changing language", async ({ page }) => {
   await mockSupabase(page);
   await page.goto("/about");
+  await expect(page.getByRole("combobox", { name: "Language" }).locator("option")).toHaveCount(3);
+  await expect(page.getByRole("option", { name: "Dari" })).toHaveCount(0);
   await page.getByRole("combobox", { name: "Language" }).selectOption("no");
   await expect(page).toHaveURL(/\/no\/about$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "nb-NO");
@@ -286,7 +316,6 @@ test("all languages share the same header and place contact in the footer", asyn
   const locales = [
     { prefix: "", home: "Home", about: "About", work: "Work", contact: "Contact", language: "Language", socialLabel: "Social", homePath: "/", contactPath: "/contact" },
     { prefix: "/no", home: "Hjem", about: "Om meg", work: "Arbeid", contact: "Kontakt", language: "Språk", socialLabel: "Sosiale medier", homePath: "/no/", contactPath: "/no/contact" },
-    { prefix: "/fa-af", home: "صفحهٔ اصلی", about: "دربارهٔ من", work: "فعالیت‌ها", contact: "تماس", language: "زبان", socialLabel: "شبکه‌های اجتماعی", homePath: "/fa-af/", contactPath: "/fa-af/contact" },
     { prefix: "/ps", home: "کور", about: "زما په اړه", work: "کار", contact: "اړیکه", language: "ژبه", socialLabel: "ټولنیزې رسنۍ", homePath: "/ps/", contactPath: "/ps/contact" },
   ];
 

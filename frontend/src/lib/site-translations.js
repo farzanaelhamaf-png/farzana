@@ -60,6 +60,10 @@ const english = {
     perspective: 'My work has taken me from parliamentary politics and institution building in Afghanistan to research, human rights work and dialogue in Norway and internationally.',
     articleFilterLabel: 'Filter articles by language',
     allArticleLanguages: 'All languages',
+    articleLoading: 'Loading article…',
+    articleUnavailable: 'This article is not available in this language.',
+    articleError: 'The article could not be loaded.',
+    backToWork: '← Back to Work',
     nav: { home: 'Home', about: 'About', work: 'Work', contact: 'Contact' },
     links: { explore: 'Explore publications ↓', experience: 'See experience →', perspectives: 'Perspectives & updates ↓', read: 'Read publication', readPerspective: 'Read more', evidence: 'View documentation ↗', contact: 'Get in touch ↗', home: 'Back to home ↑' },
     sections: {
@@ -125,127 +129,6 @@ const english = {
   },
 };
 
-const dari = {
-  common: {
-    home: 'صفحهٔ اصلی', about: 'دربارهٔ من', work: 'فعالیت‌ها', contact: 'تماس',
-    publications: 'نوشته‌ها', projects: 'پروژه‌ها', admin: 'مدیریت',
-    language: 'زبان', navigation: 'فهرست اصلی', backHome: 'بازگشت به صفحهٔ اصلی ↑', copyright: '© {year} فرزانه الهام کوچی',
-    socialLabel: 'شبکه‌های اجتماعی', socialLinks: 'شبکه‌های اجتماعی', facebookPage: 'صفحهٔ فیس‌بوک',
-  },
-  home: {
-    site_name: 'farzana.no',
-    eyebrow: 'مردم · جامعه · فرصت‌ها',
-    headline: 'در تلاش برای جامعه‌ای عادلانه‌تر، فراگیرتر و صلح‌آمیزتر',
-    introduction: 'کار من تجربه در پارلمان، توسعهٔ نهادها، جامعهٔ مدنی و حقوق بشر را با پژوهش و تجربهٔ عملی گفتگو در ناروی پیوند می‌دهد.',
-    hero_image: '', quote: 'به نیروی مردم، دیدارها و دانش باور دارم؛ و باور دارم که با ساختن پل‌ها در کنار هم، تغییر ممکن می‌شود.',
-    quote_image: '', contact_email: '',
-    actions: { work: 'دیدن فعالیت‌ها', about: 'دربارهٔ من' },
-    contact_section: { eyebrow: 'تماس', title: 'بیایید پیوندهای تازه بسازیم.', description: 'برای همکاری، پژوهش، گفتگو و پروژه‌ها.', missingEmail: 'اطلاعات تماس به‌زودی اضافه می‌شود.' },
-    photo_hint: 'تصویر اصلی را می‌توانید در بخش مدیریت اضافه کنید.',
-    sections: [
-      { title: 'حقوق بشر و سیاست‌گذاری', description: 'کار برای فرصت‌های برابر، عدالت اجتماعی و جامعهٔ فراگیر.', image: '', href: '/fa-af/contact' },
-      { title: 'پژوهش و نوشته‌ها', description: 'تحلیل و دیدگاه برای جامعه‌ای عادلانه‌تر و پایدارتر.', image: '', href: '/fa-af/work' },
-      { title: 'پروژه‌ها', description: 'ابتکارهای میان‌رشته‌ای برای گفتگو، درک متقابل و تغییر پایدار.', image: '', href: '/fa-af/work' },
-      { title: 'گفتگو و تسهیل‌گری', description: 'گفتگوهایی که میان مردم، دیدگاه‌ها و بخش‌های گوناگون پل می‌سازند.', image: '', href: '/fa-af/contact' },
-    ],
-  },
-  about: {
-    eyebrow: 'مردم · تجربه‌ها · افق‌های تازه',
-    title: 'زندگی میان مردم، جاها و فرصت‌ها',
-    lead: 'برایم مهم است که مردم چگونه از راه تصمیم‌های سیاسی، دانش، گفتگو و دیدارهای کوچک، تغییر ایجاد می‌کنند.',
-    hero_image: '', story_title: 'از افغانستان به ناروی — و فراتر از آن',
-    story: [
-      'در افغانستان بزرگ شدم؛ جایی که مشارکت اجتماعی از همان سال‌های نخست بخش مهمی از زندگی‌ام شد. پیش از آن‌که در سال ۲۰۱۸ به عضویت پارلمان افغانستان انتخاب شوم، در زمینهٔ ظرفیت‌سازی، جامعهٔ مدنی و حقوق زنان کار می‌کردم.',
-      'به‌عنوان نمایندهٔ پارلمان، در زمینهٔ قانون‌گذاری، امور اقتصادی و پاسخ‌گویی عمومی فعالیت کردم. این تجربه فرصت‌ها و محدودیت‌های نهادهای سیاسی را به من نشان داد و روشن کرد که شنیده‌شدن صدای مردم تا چه اندازه اهمیت دارد.',
-      'پس از تغییر حکومت در سال ۲۰۲۱، فصل تازه‌ای از زندگی‌ام در ناروی آغاز شد. در دانشگاه NMBU کارشناسی ارشد مطالعات توسعهٔ جهانی را به پایان رساندم و دربارهٔ فعالان و سیاست‌مداران افغان در تبعید پژوهش کردم. تجربه‌های افغانستان همچنان با من هستند، اما همهٔ داستان من نیستند.',
-    ],
-    story_image: '',
-    areas: [
-      { title: 'سیاست و حقوق بشر', description: 'تجربه در پارلمان افغانستان، قانون‌گذاری و پاسخ‌گویی عمومی، و تلاش برای پیشبرد حقوق زنان و ساختن جامعه‌ای فراگیر.' },
-      { title: 'پژوهش و دانش', description: 'کارشناسی ارشد مطالعات توسعهٔ جهانی از NMBU و پژوهش کیفی دربارهٔ کنشگری فراملی افغان‌های در تبعید.' },
-      { title: 'گفتگو و تسهیل‌گری', description: 'آموزش و تجربه در تسهیل گفتگو با مرکز نانسن برای صلح و گفتگو، با تمرکز بر شنیدن، اعتمادسازی و توجه به دیدگاه‌های گوناگون.' },
-      { title: 'جامعهٔ مدنی و همکاری', description: 'تجربه در ظرفیت‌سازی، همکاری با نهادهای بشردوستانه، کار داوطلبانه و همکاری میان سازمان‌ها و جوامع.' },
-    ],
-    nature_image: '', nature_title: 'در طبیعت نیز معنا می‌یابم',
-    nature_text: 'کوه‌ها، جنگل‌ها و زندگی در فضای باز در ناروی بخش مهمی از زندگی روزمره‌ام شده‌اند. پیاده‌روی، دیدار با مردم و کشف مکان‌های تازه را دوست دارم. طبیعت هم برای سکوت و هم برای گفتگو جا باز می‌کند و یادآور می‌شود که حس تعلق می‌تواند در مکان‌های تازه نیز شکل بگیرد.',
-    closing_title: 'برای آنچه امکان‌پذیر است، فضا باز کنیم',
-    closing_paragraphs: [
-      'کار من در میان جوامع، نهادها و مرزها، روایت‌ها، دیدگاه‌ها و آموخته‌های گوناگونی را با هم پیوند داده است.',
-      'از فرصت‌هایی برای تبادل نظر، شریک‌ساختن دیدگاه‌ها و آفرینش مشترک استقبال می‌کنم.',
-    ],
-    closing_text: 'کار من در میان جوامع، نهادها و مرزها، روایت‌ها، دیدگاه‌ها و آموخته‌های گوناگونی را با هم پیوند داده است. از فرصت‌هایی برای تبادل نظر، شریک‌ساختن دیدگاه‌ها و آفرینش مشترک استقبال می‌کنم.',
-    labels: { story: 'داستان من', areas: 'تجربه و مشارکت', areasTitle: 'چه چیز کارم را شکل می‌دهد', nature: 'بیرون از کار', closing: '', contact: 'تماس بگیرید', imageHero: 'فرزانه در یک منظرهٔ طبیعی', imageStory: 'فرزانه در کنار مردم', imageNature: 'فرزانه در طبیعت ناروی' },
-  },
-  work: {
-    eyebrow: 'پژوهش · سیاست‌گذاری · مردم',
-    headline: 'کاری که پل می‌سازد.',
-    introduction: 'میان مردم و نهادها؛ میان پژوهش و عمل؛ میان تجربه، دانش و اقدام.',
-    perspective: 'مسیر کاری من از سیاست پارلمانی و نهادسازی در افغانستان تا پژوهش، حقوق بشر و گفتگو در ناروی و سطح بین‌المللی امتداد یافته است.',
-    nav: { home: 'صفحهٔ اصلی', about: 'دربارهٔ من', work: 'فعالیت‌ها', contact: 'تماس' },
-    links: { explore: 'دیدن نوشته‌ها ↓', experience: 'دیدن تجربه‌ها ←', perspectives: 'دیدگاه‌ها و تازه‌ها ↓', read: 'خواندن نوشته', readPerspective: 'بیشتر بخوانید', evidence: 'دیدن اسناد ↗', contact: 'تماس بگیرید ←', home: 'بازگشت به صفحهٔ اصلی ↑' },
-    sections: {
-      perspective: 'دیدگاه', knowledge: '۰۱ / دانش', publications: 'پژوهش و نوشته‌ها',
-      publicationsDescription: 'پژوهش دانشگاهی، تحلیل تخصصی و مشارکت در گسترش دانش عمومی.',
-      perspectivesEyebrow: '۰۵ / نظر · تأمل · تازه‌ها',
-      perspectives: 'دیدگاه‌ها و تازه‌ها',
-      perspectivesDescription: 'یادداشت‌ها، تأملات و تازه‌هایی دربارهٔ موضوع‌ها و ایده‌هایی که کارم را شکل می‌دهند.',
-      perspectivesEmpty: 'دیدگاه‌ها و تازه‌های جدید در اینجا منتشر خواهند شد.',
-      motivation: 'انگیزهٔ من', quote: 'دانش زمانی ارزشمند است که به درک، مشارکت و امکان تغییر کمک کند.',
-      practice: '۰۲ / عمل', experience: 'تجربهٔ حرفه‌ای',
-      experienceDescription: 'کار در سیاست، توسعه، نهادها و جامعهٔ مدنی.',
-      experienceStoryTitle: 'در میان جوامع، نهادها و مرزها',
-      engagement: '۰۳ / مشارکت', engagementTitle: 'گفتگو، حقوق بشر و جامعه',
-      engagementDescription: 'سخنرانی، تسهیل گفتگو و فعالیت در ناروی و در سطح بین‌المللی.',
-      public: '۰۴ / در فضای عمومی', media: 'مصاحبه‌ها و بازتاب رسانه‌ای',
-      mediaDescription: 'گزیده‌ای از گفتگوها و نوشته‌ها دربارهٔ سیاست، دموکراسی و حقوق بشر.',
-      collaboration: 'همکاری', contactTitle: 'ایده‌ای دارید که با هم گسترش دهیم؟',
-      contactText: 'به همکاری در زمینه‌های پژوهش، حقوق بشر، توسعهٔ اجتماعی، سخنرانی و گفتگو علاقه‌مندم.',
-      signature: 'فرزانه الهام کوچی', footer: '© {year} فرزانه الهام کوچی',
-      decoration: 'فعالیت‌ها و مشارکت',
-    },
-    experienceStory: [
-      'مسیر من با نگرانی دربارهٔ مردم پیرامونم و نابرابری‌هایی آغاز شد که با آن‌ها روبه‌رو می‌شدم؛ بسیار پیش از آن‌که حقوق بشر را یک حوزهٔ تخصصی بشناسم.',
-      'این نگرانی در گذر سال‌ها به کنشگری من شکل داد و به فعالیت در زمینه‌های صلح‌سازی، جامعهٔ مدنی، توسعهٔ نهادی و نمایندگی پارلمانی در افغانستان انجامید.',
-      'در ناروی، این علاقه‌ها را از راه پژوهش، گفتگو، دادخواهی و مشارکت اجتماعی دنبال کرده‌ام و دیدگاه‌های تازه‌ای را با تجربه‌هایی پیوند داده‌ام که همچنان کارم را شکل می‌دهند.',
-    ],
-    publications: [
-      { category: 'پایان‌نامهٔ کارشناسی ارشد', year: '۲۰۲۵', title: 'Gendered Activism of Afghan Exiles: Navigating National Politics in Transnational Settings (Post-2021)', organization: 'NMBU', description: 'پژوهش کیفی دربارهٔ مشارکت سیاسی فراملی فعالان افغان در تبعید.', link: english.work.publications[0].link },
-      { category: 'گزارش پژوهشی', year: '۲۰۲۵', title: 'Community-Oriented Policing in Europe: The Case of Community Engagement in West Mercia, UK', organization: 'NMBU / ICT4COP', description: 'پژوهشی مشترک دربارهٔ مشارکت جامعه در فعالیت‌های پولیس و اعتمادسازی.', link: '' },
-      { category: 'مقالهٔ سیاست‌گذاری', year: '۲۰۲۶', title: 'Two concrete actions to advance the rights of Afghan girls', organization: 'شبکهٔ بین‌المللی پارلمانی برای آموزش', description: 'مقاله‌ای مشترک دربارهٔ مسئولیت بین‌المللی و حق آموزش دختران افغان.', link: english.work.publications[2].link },
-      { category: 'تحلیل تخصصی', year: '۲۰۲۴', title: 'Corporate–Humanitarian Partnerships: Enhancing Operational Efficiency, Shared Benefits, and Challenges', organization: 'شورای پناهندگان ناروی', description: 'مروری بر همکاری میان شرکت‌ها و نهادهای بشردوستانه.', link: '' },
-    ],
-    experiences: [
-      { years: '۲۰۱۹–۲۰۲۱', role: 'نمایندهٔ منتخب پارلمان', organization: 'پارلمان افغانستان – ولسی جرگه', description: 'قانون‌گذاری، سیاست‌گذاری عمومی، کار بودجه و نظارت پارلمانی.' },
-      { years: '۲۰۲۴', role: 'کارآموز در بخش روابط با شرکت‌های جهانی', organization: 'شورای پناهندگان ناروی', description: 'پژوهش دربارهٔ تمویل‌کنندگان، شناسایی شرکای همکاری، کار با CRM و تحلیل.' },
-      { years: '۲۰۱۶–۲۰۱۸', role: 'رئیس توسعهٔ ظرفیت', organization: 'ریاست مستقل عمومی کوچی‌ها', description: 'تدوین راهبرد، آموزش و اصلاح نهادی.' },
-    ],
-    engagements: [
-      { year: '۲۰۲۴', title: 'پارلمان اروپا – حقوق بشر', description: 'سخنرانی دربارهٔ وضعیت زنان و دختران در افغانستان.', link: english.work.engagements[0].link },
-      { year: '۲۰۲۵–۲۰۲۶', title: 'گفتگو و تسهیل‌گری', description: 'آموزش و تجربهٔ تسهیل گفتگو با همکاری مرکز نانسن برای صلح و گفتگو.', link: '' },
-    ],
-    media: [
-      { name: 'Manara Magazine', year: '۲۰۲۳', subject: 'زنان، نابرابری و سیاست در افغانستان', link: english.work.media[0].link },
-      { name: 'Vårt Land', year: '۲۰۲۲', subject: 'دموکراسی، حقوق زنان و آوارگی', link: english.work.media[1].link },
-    ],
-  },
-  contact: {
-    eyebrow: 'همکاری · گفتگو · فرصت‌ها',
-    title: 'بیایید گفتگو را آغاز کنیم.',
-    introduction: 'همکاری‌های خوب با کنجکاوی، اعتماد و آمادگی برای شنیدن دیدگاه‌های تازه آغاز می‌شوند. ایده، دعوت یا پرسشی دارید؟ خوشحال می‌شوم پیام بدهید.',
-    contactLabel: 'تماس بگیرید', invitation: 'دعوتی برای گفتگو.',
-    invitationText: 'به همکاری در زمینه‌های پژوهش، حقوق بشر، توسعهٔ اجتماعی، سخنرانی و گفتگو علاقه‌مندم. لطفاً کوتاه بگویید چه چیزی در نظر دارید.',
-    privacy: 'اطلاعاتی که می‌فرستید فقط برای رسیدگی به پیام شما استفاده می‌شود. لطفاً اطلاعات شخصی حساس را از طریق این فرم نفرستید.',
-    formTitle: 'پیام بفرستید', name: 'نام', email: 'نشانی ایمیل', topic: 'موضوع پیام شما چیست؟',
-    message: 'پیام', website: 'وب‌سایت', submit: 'فرستادن پیام ←', sending: 'در حال فرستادن …',
-    turnstileMissing: 'پیش از استفاده از این فرم، بررسی امنیتی باید تنظیم شود.',
-    turnstilePrompt: 'لطفاً نخست بررسی امنیتی را تکمیل کنید.',
-    success: 'سپاس! پیام شما دریافت شد.',
-    error: 'فرستادن پیام ممکن نشد.',
-    home: 'صفحهٔ اصلی', about: 'دربارهٔ من', work: 'فعالیت‌ها', footer: 'بازگشت به صفحهٔ اصلی ↑',
-    topics: ['پژوهش و همکاری', 'سخنرانی و برنامه‌ها', 'گفتگو و تسهیل‌گری', 'درخواست رسانه‌ای', 'سایر'],
-  },
-};
-
 const pashto = {
   common: {
     home: 'کور', about: 'زما په اړه', work: 'کار', contact: 'اړیکه',
@@ -304,6 +187,10 @@ const pashto = {
     perspective: 'زما کاري سفر په افغانستان کې له پارلماني سیاست او د بنسټونو له جوړولو څخه په ناروې او نړیواله کچه څېړنې، بشري حقونو او خبرو اترو ته غځېدلی دی.',
     articleFilterLabel: 'مقالې د ژبې له مخې چاڼ کړئ',
     allArticleLanguages: 'ټولې ژبې',
+    articleLoading: 'مقاله بارېږي…',
+    articleUnavailable: 'دا مقاله په دې ژبه کې نشته.',
+    articleError: 'مقاله نه شوه بارېدای.',
+    backToWork: 'د کار پاڼې ته بېرته ستنېدل ←',
     nav: { home: 'کور', about: 'زما په اړه', work: 'کار', contact: 'اړیکه' },
     links: { explore: 'خپرونې وګورئ ↓', experience: 'تجربه وګورئ ←', perspectives: 'لیدلوري او تازه‌معلومات ↓', read: 'خپرونه ولولئ', readPerspective: 'نور ولولئ', evidence: 'اسناد وګورئ ↗', contact: 'اړیکه ونیسئ ←', home: 'بېرته کور ته ↑' },
     sections: {
@@ -382,6 +269,10 @@ const norwegian = {
     ...workDefaults,
     articleFilterLabel: 'Filtrer artikler etter språk',
     allArticleLanguages: 'Alle språk',
+    articleLoading: 'Laster artikkel …',
+    articleUnavailable: 'Artikkelen er ikke tilgjengelig på dette språket.',
+    articleError: 'Kunne ikke laste artikkelen.',
+    backToWork: '← Tilbake til Arbeid',
     nav: { home: 'Hjem', about: 'Om meg', work: 'Arbeid', contact: 'Kontakt' },
     links: { explore: 'Utforsk publikasjoner ↓', experience: 'Se erfaring →', perspectives: 'Perspektiver & oppdateringer ↓', read: 'Les publikasjonen', readPerspective: 'Les mer', evidence: 'Se dokumentasjon ↗', contact: 'Ta kontakt ↗', home: 'Til forsiden ↑' },
     sections: { perspective: 'PERSPEKTIV', knowledge: '01 / KUNNSKAP', publications: 'Forskning & publikasjoner', publicationsDescription: 'Akademisk forskning, faglige analyser og bidrag til offentlig kunnskapsutvikling.', perspectivesEyebrow: '05 / MENINGER · REFLEKSJONER · OPPDATERINGER', perspectives: 'Perspektiver & oppdateringer', perspectivesDescription: 'Meningsinnlegg, refleksjoner og oppdateringer om temaer og ideer som preger arbeidet mitt.', perspectivesEmpty: 'Nye perspektiver og oppdateringer publiseres her.', motivation: 'DET SOM DRIVER MEG', quote: 'Kunnskap får verdi når den bidrar til forståelse, deltakelse og muligheten til å skape endring.', practice: '02 / PRAKSIS', experience: 'Profesjonell erfaring', experienceDescription: 'Arbeid i politikk, utvikling, institusjoner og sivilsamfunn.', experienceStoryTitle: 'På tvers av lokalsamfunn, institusjoner og landegrenser', engagement: '03 / ENGASJEMENT', engagementTitle: 'Dialog, menneskerettigheter & samfunn', engagementDescription: 'Foredrag, fasilitering og engasjement i Norge og internasjonalt.', public: '04 / I OFFENTLIGHETEN', media: 'Intervjuer & mediebidrag', mediaDescription: 'Utvalgte intervjuer og omtaler om politikk, demokrati og menneskerettigheter.', collaboration: 'SAMARBEID', contactTitle: 'Har du en idé vi kan utvikle sammen?', contactText: 'Jeg er interessert i samarbeid innen forskning, menneskerettigheter, samfunnsutvikling, foredrag og dialog.', signature: 'FARZANA ELHAM KOCHAI', footer: '© {year} Farzana Elham Kochai', decoration: 'ARBEID & ENGASJEMENT' },
@@ -407,7 +298,7 @@ const norwegian = {
   },
 };
 
-export const translations = { en: english, no: norwegian, 'fa-af': dari, ps: pashto };
+export const translations = { en: english, no: norwegian, ps: pashto };
 
 export function getTranslations(locale) {
   return translations[locale] || translations.en;

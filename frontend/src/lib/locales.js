@@ -5,15 +5,21 @@ export const locales = [
   { code: 'ps', hreflang: 'ps-AF', label: 'Pashto', lang: 'ps-AF', dir: 'rtl' },
 ];
 
+export const publicLocales = locales.filter(locale => locale.code !== 'fa-af');
+
 export const pageSlugs = ['about', 'work', 'contact'];
 
 export function getLocale(code) {
   return locales.find(locale => locale.code === code);
 }
 
+export function getPublicLocale(code) {
+  return publicLocales.find(locale => locale.code === code);
+}
+
 export function pageFromPath(pathname) {
   const parts = pathname.split('/').filter(Boolean);
-  const localeOffset = getLocale(parts[0]) ? 1 : 0;
+  const localeOffset = getPublicLocale(parts[0]) ? 1 : 0;
   const slug = parts[localeOffset];
   if (slug === 'om-meg') return 'about';
   if (slug === 'arbeid') return 'work';
@@ -22,15 +28,23 @@ export function pageFromPath(pathname) {
 }
 
 export function localePath(locale, page) {
-  const prefix = locale === 'en' ? '' : `/${locale}`;
+  const publicLocale = getPublicLocale(locale);
+  const prefix = publicLocale && publicLocale.code !== 'en' ? `/${publicLocale.code}` : '';
   return page === 'home' ? (prefix ? `${prefix}/` : '/') : `${prefix}/${page}`;
 }
 
+export function perspectiveArticlePath(locale, articleId) {
+  const publicLocale = getPublicLocale(locale);
+  const prefix = publicLocale && publicLocale.code !== 'en' ? `/${publicLocale.code}` : '';
+  return `${prefix}/perspectives/${encodeURIComponent(articleId)}`;
+}
+
 export function pageMetadata(locale, page) {
-  const content = siteMetadata[locale] || siteMetadata.en;
+  const publicLocale = getPublicLocale(locale) || getPublicLocale('en');
+  const content = siteMetadata[publicLocale.code] || siteMetadata.en;
   const pageContent = content[page] || content.home;
   const languages = Object.fromEntries(
-    locales.map(item => [item.hreflang, localePath(item.code, page)]),
+    publicLocales.map(item => [item.hreflang, localePath(item.code, page)]),
   );
   languages['x-default'] = localePath('en', page);
 
@@ -38,13 +52,13 @@ export function pageMetadata(locale, page) {
     title: pageContent.title,
     description: pageContent.description,
     alternates: {
-      canonical: localePath(locale, page),
+      canonical: localePath(publicLocale.code, page),
       languages,
     },
     openGraph: {
       title: pageContent.title,
       description: pageContent.description,
-      locale: getLocale(locale)?.lang || 'en',
+      locale: publicLocale.lang,
       type: 'website',
     },
   };
@@ -77,12 +91,6 @@ export const siteMetadata = {
     about: { title: 'Om meg | Farzana Elham Kochai', description: 'Les om Farzana Elham Kochais bakgrunn, erfaring og arbeid.' },
     work: { title: 'Arbeid og publikasjoner | Farzana Elham Kochai', description: 'Forskning, publikasjoner, erfaring og dialogarbeid.' },
     contact: { title: 'Kontakt | Farzana Elham Kochai', description: 'Ta kontakt om forskning, samarbeid, foredrag og dialog.' },
-  },
-  'fa-af': {
-    home: { title: 'فرزانه الهام کوچی | حقوق بشر، سیاست‌گذاری و گفتگو', description: 'حقوق بشر، سیاست‌گذاری عمومی، پژوهش و گفتگو برای ساختن جامعه‌ای فراگیرتر.' },
-    about: { title: 'دربارهٔ من | فرزانه الهام کوچی', description: 'با زندگی، تجربه‌ها و فعالیت‌های فرزانه الهام کوچی آشنا شوید.' },
-    work: { title: 'فعالیت‌ها و نوشته‌ها | فرزانه الهام کوچی', description: 'پژوهش، نوشته‌ها، تجربه‌های حرفه‌ای و ابتکارهای گفتگو.' },
-    contact: { title: 'تماس | فرزانه الهام کوچی', description: 'برای پژوهش، همکاری، سخنرانی و گفتگو با من در تماس شوید.' },
   },
   ps: {
     home: { title: 'فرزانه الهام کوچی | بشري حقونه، عامه پالیسي او خبرې اترې', description: 'د یوې لا ټولشمولې ټولنې لپاره بشري حقونه، عامه پالیسي، څېړنه او خبرې اترې.' },

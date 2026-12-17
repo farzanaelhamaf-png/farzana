@@ -4,6 +4,7 @@ import {
   getPerspectiveArticles,
   getPerspectiveVariants,
   getPerspectivesForLocale,
+  loadPerspectiveArticles,
   loadLocalizedRecord,
   saveLocalizedContent,
 } from '../src/lib/localized-content.js';
@@ -14,6 +15,8 @@ describe('localized content', () => {
     for (const locale of ['en', 'no', 'fa-af', 'ps']) {
       expect(getAdminTranslations(locale).login.title).toBeTruthy();
       expect(getAdminTranslations(locale).work.articleTitle).toBeTruthy();
+      expect(getAdminTranslations(locale).work.markdownBody).toBeTruthy();
+      expect(getAdminTranslations(locale).work.previewMarkdown).toBeTruthy();
     }
 
     expect(getAdminTranslations('unsupported')).toBe(getAdminTranslations('en'));
@@ -126,5 +129,23 @@ describe('localized content', () => {
       sections: [{ image: '/section.jpg' }],
       perspectiveArticles: response.data.perspectiveArticles,
     });
+  });
+
+  it('fetches only perspective article data for a dedicated article page', async () => {
+    let selectedColumns;
+    const query = {
+      from: vi.fn(() => query),
+      select: vi.fn(columns => {
+        selectedColumns = columns;
+        return query;
+      }),
+      eq: vi.fn(() => query),
+      maybeSingle: vi.fn(async () => ({ data: { perspectiveArticles: [] }, error: null })),
+    };
+
+    await loadPerspectiveArticles(query);
+
+    expect(selectedColumns).toBe('perspectiveArticles:content->perspectiveArticles');
+    expect(query.eq).toHaveBeenCalledWith('id', 3);
   });
 });

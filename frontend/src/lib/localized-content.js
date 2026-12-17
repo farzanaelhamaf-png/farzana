@@ -2,6 +2,14 @@ function jsonPathKey(key) {
   return /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(key) ? key : `"${key}"`;
 }
 
+export function loadPerspectiveArticles(supabase, id = 3) {
+  return supabase
+    .from('site_content')
+    .select('perspectiveArticles:content->perspectiveArticles')
+    .eq('id', id)
+    .maybeSingle();
+}
+
 export async function loadLocalizedRecord(
   supabase,
   id,

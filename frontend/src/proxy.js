@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
-import { getLocale } from './lib/locales';
+import { getLocale, getPublicLocale } from './lib/locales';
 
 export function proxy(request) {
   const firstSegment = request.nextUrl.pathname.split('/').filter(Boolean)[0];
-  const locale = getLocale(firstSegment)?.code || 'en';
+  if (getLocale(firstSegment) && !getPublicLocale(firstSegment)) {
+    const url = request.nextUrl.clone();
+    url.pathname = request.nextUrl.pathname.replace(/^\/[^/]+(?=\/|$)/, '') || '/';
+    return NextResponse.redirect(url, 308);
+  }
+
+  const locale = getPublicLocale(firstSegment)?.code || 'en';
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-site-locale', locale);
 

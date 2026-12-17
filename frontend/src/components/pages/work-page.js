@@ -5,12 +5,18 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { workDefaults } from "@/lib/work-content";
 import { getTranslations } from "@/lib/site-translations";
-import { getLocale, localePath, locales } from "@/lib/locales";
+import {
+  getPublicLocale,
+  localePath,
+  perspectiveArticlePath,
+  publicLocales,
+} from "@/lib/locales";
 import {
   getLocalizedContent,
   getPerspectiveVariants,
   loadLocalizedRecord,
 } from "@/lib/localized-content";
+import { getArticleSummary } from "@/lib/markdown";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 function SectionHeading({ eyebrow, title, description }) {
@@ -61,7 +67,7 @@ export default function ArbeidPage({ locale = "no" }) {
           ...localizedContent,
         });
         setArticleVariants(
-          getPerspectiveVariants(data.content).filter(article => getLocale(article.locale))
+          getPerspectiveVariants(data.content).filter(article => getPublicLocale(article.locale))
         );
       }
 
@@ -94,7 +100,7 @@ export default function ArbeidPage({ locale = "no" }) {
   const perspectives = articleFilter === "all"
     ? articleVariants
     : articleVariants.filter(article => article.locale === articleFilter);
-  const articleLanguages = locales.filter(({ code }) =>
+  const articleLanguages = publicLocales.filter(({ code }) =>
     articleVariants.some(article => article.locale === code)
   );
 
@@ -267,32 +273,40 @@ export default function ArbeidPage({ locale = "no" }) {
         )}
         {perspectives.length ? (
           <div className="work-perspectives-grid">
-            {perspectives.map(item => (
-              <article
-                className="work-perspectives-card"
-                key={`${item.id}-${item.locale}`}
-                lang={getLocale(item.locale)?.lang}
-                dir={getLocale(item.locale)?.dir}
-              >
-                <div className="work-meta">
-                  <span>{getLocale(item.locale)?.label}</span>
-                  {item.category && <span>{item.category}</span>}
-                  {item.year && <span>{item.year}</span>}
-                </div>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                {item.link && (
-                  <a
-                    className="work-text-link"
-                    href={item.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {ui.links.readPerspective} ↗
-                  </a>
-                )}
-              </article>
-            ))}
+            {perspectives.map(item => {
+              const articlePath = perspectiveArticlePath(item.locale, item.id);
+              const hasFullArticle = Boolean(item.body?.trim());
+              const summary = getArticleSummary(item);
+
+              return (
+                <article
+                  className="work-perspectives-card"
+                  key={`${item.id}-${item.locale}`}
+                  lang={getPublicLocale(item.locale)?.lang}
+                  dir={getPublicLocale(item.locale)?.dir}
+                >
+                  <div className="work-meta">
+                    <span>{getPublicLocale(item.locale)?.label}</span>
+                  </div>
+                  <h3>
+                    {hasFullArticle
+                      ? <Link href={articlePath}>{item.title}</Link>
+                      : item.title}
+                  </h3>
+                  {summary && <p>{summary}</p>}
+                  {!hasFullArticle && item.link && (
+                    <a
+                      className="work-text-link"
+                      href={item.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {ui.links.readPerspective} ↗
+                    </a>
+                  )}
+                </article>
+              );
+            })}
           </div>
         ) : (
           <p className="work-perspectives-empty">{ui.sections.perspectivesEmpty}</p>

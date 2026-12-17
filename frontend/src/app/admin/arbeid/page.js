@@ -8,6 +8,7 @@ import { getTranslations } from "@/lib/site-translations";
 import { getAdminTranslations } from "@/lib/admin-translations";
 import { adminPath, useAdminLocaleState } from "@/lib/admin-locale";
 import { getLocale, localePath } from "@/lib/locales";
+import MarkdownArticle from "@/components/markdown-article";
 import {
   getLocalizedContent,
   getPerspectiveArticles,
@@ -75,6 +76,7 @@ export default function WorkAdmin() {
   const [storedContent, setStoredContent] = useState({});
   const [loadedLocale, setLoadedLocale] = useState(null);
   const [articles, setArticles] = useState([]);
+  const [previewArticleId, setPreviewArticleId] = useState(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -229,7 +231,7 @@ export default function WorkAdmin() {
       {
         id: crypto.randomUUID(),
         translations: {
-          [locale]: { category: "", year: "", title: "", description: "", link: "" },
+          [locale]: { category: "", year: "", title: "", description: "", body: "", link: "" },
         },
       },
     ]);
@@ -241,7 +243,7 @@ export default function WorkAdmin() {
         ...article,
         translations: {
           ...article.translations,
-          [locale]: { category: "", year: "", title: "", description: "", link: "" },
+          [locale]: { category: "", year: "", title: "", description: "", body: "", link: "" },
         },
       }
       : article));
@@ -545,16 +547,66 @@ export default function WorkAdmin() {
                 ) : (
                   <>
                     <p className="mb-4 text-sm text-stone-600">{ui.translationSaved}</p>
-                    {["category", "year", "title", "description", "link"].map(field => (
-                      <label key={field} className="mb-4 block text-sm font-medium">
-                        {ui.fields[field]}
-                        {field === "description" ? (
-                          <textarea dir="auto" className={inputClass} rows={4} value={translation[field] ?? ""} onChange={event => updateArticle(article.id, field, event.target.value)} />
-                        ) : (
-                          <input dir={field === "link" ? "ltr" : "auto"} className={inputClass} type={field === "link" ? "url" : "text"} value={translation[field] ?? ""} onChange={event => updateArticle(article.id, field, event.target.value)} />
-                        )}
-                      </label>
-                    ))}
+                    {["category", "year", "title", "description", "body", "link"].map(field => {
+                      const label = field === "description"
+                        ? ui.shortDescription
+                        : field === "body"
+                          ? ui.markdownBody
+                          : ui.fields[field];
+
+                      if (field === "body") {
+                        const bodyId = `article-${article.id}-body`;
+                        return (
+                          <div key={field} className="mb-4">
+                            <label htmlFor={bodyId} className="block text-sm font-medium">
+                              {label}
+                            </label>
+                            <textarea
+                              id={bodyId}
+                              dir="auto"
+                              className={inputClass}
+                              rows={18}
+                              value={translation.body ?? ""}
+                              onChange={event => updateArticle(article.id, field, event.target.value)}
+                            />
+                            <span className="mt-2 block text-xs text-stone-600">
+                              {ui.markdownHelp}
+                            </span>
+                            <button
+                              type="button"
+                              className="mt-3"
+                              disabled={busy}
+                              aria-expanded={previewArticleId === article.id}
+                              onClick={() => setPreviewArticleId(
+                                previewArticleId === article.id ? null : article.id,
+                              )}
+                            >
+                              {previewArticleId === article.id ? ui.hidePreview : ui.previewMarkdown}
+                            </button>
+                            {previewArticleId === article.id && (
+                              <div className="mt-4 rounded-lg border border-stone-200 bg-white p-5">
+                                <MarkdownArticle
+                                  markdown={translation.body}
+                                  lang={getLocale(locale)?.lang}
+                                  dir={getLocale(locale)?.dir}
+                                />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <label key={field} className="mb-4 block text-sm font-medium">
+                          {label}
+                          {field === "description" ? (
+                            <textarea dir="auto" className={inputClass} rows={4} value={translation[field] ?? ""} onChange={event => updateArticle(article.id, field, event.target.value)} />
+                          ) : (
+                            <input dir={field === "link" ? "ltr" : "auto"} className={inputClass} type={field === "link" ? "url" : "text"} value={translation[field] ?? ""} onChange={event => updateArticle(article.id, field, event.target.value)} />
+                          )}
+                        </label>
+                      );
+                    })}
                   </>
                 )}
               </article>

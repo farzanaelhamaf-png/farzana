@@ -2,17 +2,28 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { getLocale, localePath, locales, pageFromPath } from '@/lib/locales';
+import {
+  getLocale,
+  getPublicLocale,
+  localePath,
+  locales,
+  pageFromPath,
+  perspectiveArticlePath,
+  publicLocales,
+} from '@/lib/locales';
 import { getTranslations } from '@/lib/site-translations';
+import { getAdminTranslations } from '@/lib/admin-translations';
 
 export default function LanguageSwitcher({ adminOnly = false }) {
   const pathname = usePathname();
   const router = useRouter();
   const isAdminRoute = pathname.startsWith('/admin');
-  const pathLocale = getLocale(pathname.split('/').filter(Boolean)[0])?.code;
+  const pathLocale = getPublicLocale(pathname.split('/').filter(Boolean)[0])?.code;
   const [adminLocale, setAdminLocale] = useState('en');
   const currentLocale = isAdminRoute ? adminLocale : pathLocale || 'en';
-  const label = getTranslations(currentLocale).common.language;
+  const label = isAdminRoute
+    ? getAdminTranslations(currentLocale).common.language
+    : getTranslations(currentLocale).common.language;
 
   useEffect(() => {
     if (!isAdminRoute) return undefined;
@@ -28,10 +39,10 @@ export default function LanguageSwitcher({ adminOnly = false }) {
   }, [isAdminRoute, pathname]);
 
   useEffect(() => {
-    const locale = getLocale(currentLocale);
+    const locale = isAdminRoute ? getLocale(currentLocale) : getPublicLocale(currentLocale);
     document.documentElement.lang = locale.lang;
     document.documentElement.dir = locale.dir;
-  }, [currentLocale]);
+  }, [currentLocale, isAdminRoute]);
 
   function changeLanguage(event) {
     const locale = event.target.value;
@@ -41,6 +52,13 @@ export default function LanguageSwitcher({ adminOnly = false }) {
       setAdminLocale(locale);
       router.push(`${pathname}?${params.toString()}`);
       window.dispatchEvent(new CustomEvent('admin-locale-change', { detail: locale }));
+      return;
+    }
+
+    const pathParts = pathname.split('/').filter(Boolean);
+    const localeOffset = getPublicLocale(pathParts[0]) ? 1 : 0;
+    if (pathParts[localeOffset] === 'perspectives' && pathParts[localeOffset + 1]) {
+      router.push(perspectiveArticlePath(locale, pathParts[localeOffset + 1]));
       return;
     }
 
@@ -59,7 +77,9 @@ export default function LanguageSwitcher({ adminOnly = false }) {
         onChange={changeLanguage}
         dir="ltr"
       >
-        {locales.map(locale => <option key={locale.code} value={locale.code}>{locale.label}</option>)}
+        {(isAdminRoute ? locales : publicLocales).map(locale => (
+          <option key={locale.code} value={locale.code}>{locale.label}</option>
+        ))}
       </select>
     </label>
   );

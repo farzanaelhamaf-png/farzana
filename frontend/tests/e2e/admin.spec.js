@@ -12,13 +12,16 @@ test("admin dashboard blocks anonymous users", async ({ page }) => {
 test("admin login opens the dashboard with working editor links", async ({ page }) => {
   await mockSupabase(page, { authenticated: false });
   await page.goto("/admin");
-  await page.getByLabel("E-post").fill("admin@example.com");
-  await page.getByLabel("Passord").fill("test-password");
-  await page.getByRole("button", { name: "Logg inn" }).click();
+  const adminLanguage = page.getByRole("combobox", { name: "Admin language" });
+  await expect(adminLanguage.locator("option")).toHaveCount(4);
+  await expect(adminLanguage.locator('option[value="fa-af"]')).toHaveText("Dari");
+  await page.getByLabel("Email").fill("admin@example.com");
+  await page.getByLabel("Password").fill("test-password");
+  await page.getByRole("button", { name: "Log in" }).click();
 
-  await expect(page.getByRole("heading", { name: "Administrasjon" })).toBeVisible();
-  await expect(page.locator('a[href="/admin/forside"]')).toBeVisible();
-  await expect(page.locator('a[href="/admin/arbeid"]')).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Administration" })).toBeVisible();
+  await expect(page.locator('a[href^="/admin/forside"]')).toBeVisible();
+  await expect(page.locator('a[href^="/admin/arbeid"]')).toBeVisible();
 });
 
 test("signed-in non-admin is denied access", async ({ page }) => {
@@ -101,6 +104,33 @@ test("work editor can add, reorder, remove and save entries", async ({ page }) =
     "Publikasjon B",
     "Publikasjon A",
   ]);
+});
+
+test("Pashto work articles accept Markdown and preview it safely before saving", async ({ page }) => {
+  const mocks = await mockSupabase(page, { authenticated: false });
+  await loginAsAdmin(page, "/admin/arbeid", "ps");
+
+  await page.getByRole("button", { name: /مقاله جوړه کړئ/ }).click();
+  const articleSection = page.locator(".admin-card").filter({
+    has: page.getByRole("heading", { name: "مقالې او تازه‌معلومات" }),
+  });
+  const newArticle = articleSection.locator("article").last();
+  await newArticle.getByLabel("سرلیک", { exact: true }).fill("د بدلون په اړه");
+  await newArticle.getByLabel("لنډه تشریح").fill("د مقالې لنډه پېژندنه.");
+  const markdown = "## د مقالې برخه\n\nدا **مهم** متن دی.\n\n> یوه وینا.";
+  await newArticle.getByLabel("د مقالې بشپړ متن (Markdown)").fill(markdown);
+  await newArticle.getByRole("button", { name: "مخکتنه" }).click();
+
+  const preview = newArticle.locator(".markdown-article");
+  await expect(preview).toHaveAttribute("lang", "ps-AF");
+  await expect(preview).toHaveAttribute("dir", "rtl");
+  await expect(preview.getByRole("heading", { name: "د مقالې برخه", level: 2 })).toBeVisible();
+  await expect(preview.locator("strong")).toHaveText("مهم");
+  await expect(preview.locator("blockquote")).toContainText("یوه وینا.");
+
+  await page.locator(".sticky button").click();
+  await expect.poll(() => mocks.content[3].perspectiveArticles?.[0]?.translations?.ps?.body)
+    .toBe(markdown);
 });
 
 test("about editor saves content", async ({ page }) => {
