@@ -19,6 +19,21 @@ import {
 import { getArticleSummary } from "@/lib/markdown";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
+function mergeMedia(defaultMedia, savedMedia) {
+  const combined = [
+    ...(Array.isArray(defaultMedia) ? defaultMedia : []),
+    ...(Array.isArray(savedMedia) ? savedMedia : []),
+  ];
+
+  return combined.filter((item, index) => {
+    const key = item?.link || item?.name;
+    if (!key) return true;
+    return combined.findIndex(candidate =>
+      (candidate?.link || candidate?.name) === key
+    ) === index;
+  });
+}
+
 function SectionHeading({ eyebrow, title, description }) {
   return (
     <div className="work-section-heading">
@@ -65,6 +80,7 @@ export default function ArbeidPage({ locale = "no" }) {
         const localizedContent = getLocalizedContent(data.content, locale, defaults);
         setContent({
           ...localizedContent,
+          media: mergeMedia(defaults.media, localizedContent.media),
         });
         setArticleVariants(
           getPerspectiveVariants(data.content).filter(article => getPublicLocale(article.locale))
@@ -291,6 +307,16 @@ export default function ArbeidPage({ locale = "no" }) {
                   <h3>
                     {hasFullArticle
                       ? <Link href={articlePath}>{item.title}</Link>
+                      : item.link
+                        ? (
+                          <a
+                            href={item.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {item.title}
+                          </a>
+                        )
                       : item.title}
                   </h3>
                   {summary && <p>{summary}</p>}

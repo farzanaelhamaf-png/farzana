@@ -95,6 +95,48 @@ test("Pashto opinion articles use concise cards and render full Markdown on thei
   await expect(page.locator(".markdown-article")).toHaveCSS("font-family", /Noto Naskh Arabic/);
 });
 
+test("Stale saved media lists do not replace the complete localized media list", async ({ page }) => {
+  const mocks = await mockSupabase(page);
+  mocks.content[3].media = [{
+    name: "Old Media One",
+    year: "2020",
+    subject: "Old entry",
+    link: "",
+  }];
+  mocks.content[3].translations = {
+    en: { media: [{ name: "Old Media One", year: "2020", subject: "Old entry", link: "" }] },
+    ps: { media: [{ name: "Old Media One", year: "2020", subject: "Old entry", link: "" }] },
+  };
+
+  for (const localePath of ["/work", "/no/work", "/ps/work"]) {
+    await page.goto(localePath);
+    await expect(page.getByText("Manara Magazine", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText("Channel 4 News", { exact: true }).first()).toBeVisible();
+  }
+});
+
+test("External perspective titles open the source article", async ({ page }) => {
+  const mocks = await mockSupabase(page);
+  mocks.content[3].perspectiveArticles = [{
+    id: "external-perspective",
+    translations: {
+      en: {
+        title: "External perspective",
+        description: "An external article summary.",
+        link: "https://example.com/perspective",
+      },
+    },
+  }];
+
+  await page.goto("/work");
+
+  const titleLink = page.getByRole("link", { name: "External perspective" });
+  await expect(titleLink).toHaveAttribute("href", "https://example.com/perspective");
+  await expect(titleLink).toHaveAttribute("target", "_blank");
+  await expect(titleLink).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(page.getByRole("link", { name: /Read more/ })).toBeVisible();
+});
+
 test("professional experience narrative follows English source across all locales", async ({ page }) => {
   await mockSupabase(page);
   const locales = [
