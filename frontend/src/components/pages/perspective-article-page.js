@@ -10,7 +10,23 @@ import {
 } from "@/lib/localized-content";
 import { getTranslations } from "@/lib/site-translations";
 import MarkdownArticle from "@/components/markdown-article";
+import { getArticleSummary } from "@/lib/markdown";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+
+function getLegacyFullArticleText(article) {
+  if (typeof article?.body === "string" && article.body.trim()) {
+    return article.body.trim();
+  }
+
+  const description = typeof article?.description === "string"
+    ? article.description.trim()
+    : "";
+  if (description.length >= 500 && description.includes("\n")) {
+    return description;
+  }
+
+  return "";
+}
 
 export default function PerspectiveArticlePage({ locale, articleId }) {
   const [article, setArticle] = useState(null);
@@ -36,13 +52,21 @@ export default function PerspectiveArticlePage({ locale, articleId }) {
         );
         const translation = storedArticle?.translations?.[locale];
 
-        if (!translation?.title || !translation.body?.trim()) {
+        const fullArticleText = getLegacyFullArticleText(translation);
+        if (!translation?.title || !fullArticleText) {
           setStatus("unavailable");
           return;
         }
 
         if (active) {
-          setArticle(translation);
+          setArticle({
+            ...translation,
+            body: fullArticleText,
+            description: typeof translation.description === "string"
+              && translation.description !== fullArticleText
+              ? translation.description
+              : getArticleSummary({ description: fullArticleText }, 220),
+          });
           setStatus("ready");
         }
       } catch (error) {

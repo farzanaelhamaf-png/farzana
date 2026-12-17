@@ -34,6 +34,21 @@ function mergeMedia(defaultMedia, savedMedia) {
   });
 }
 
+function getLegacyFullArticleText(article) {
+  if (typeof article?.body === "string" && article.body.trim()) {
+    return article.body.trim();
+  }
+
+  const description = typeof article?.description === "string"
+    ? article.description.trim()
+    : "";
+  if (description.length >= 500 && description.includes("\n")) {
+    return description;
+  }
+
+  return "";
+}
+
 function SectionHeading({ eyebrow, title, description }) {
   return (
     <div className="work-section-heading">
@@ -113,9 +128,21 @@ export default function ArbeidPage({ locale = "no" }) {
     ? content.media
     : [];
 
-  const perspectives = articleFilter === "all"
+  const perspectiveFallback = media.map((item, index) => ({
+    id: `media-${index}`,
+    locale,
+    title: item.subject || item.name,
+    description: item.name,
+    year: item.year,
+    link: item.link,
+  }));
+
+  const sourcePerspectives = articleVariants.length
     ? articleVariants
-    : articleVariants.filter(article => article.locale === articleFilter);
+    : perspectiveFallback;
+  const perspectives = articleFilter === "all"
+    ? sourcePerspectives
+    : sourcePerspectives.filter(article => article.locale === articleFilter);
   const articleLanguages = publicLocales.filter(({ code }) =>
     articleVariants.some(article => article.locale === code)
   );
@@ -291,7 +318,7 @@ export default function ArbeidPage({ locale = "no" }) {
           <div className="work-perspectives-grid">
             {perspectives.map(item => {
               const articlePath = perspectiveArticlePath(item.locale, item.id);
-              const hasFullArticle = Boolean(item.body?.trim());
+              const hasFullArticle = Boolean(getLegacyFullArticleText(item));
               const summary = getArticleSummary(item);
 
               return (

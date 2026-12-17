@@ -95,6 +95,27 @@ test("Pashto opinion articles use concise cards and render full Markdown on thei
   await expect(page.locator(".markdown-article")).toHaveCSS("font-family", /Noto Naskh Arabic/);
 });
 
+test("Legacy long descriptions open as full Pashto articles", async ({ page }) => {
+  const mocks = await mockSupabase(page);
+  mocks.content[3].perspectiveArticles = [{
+    id: "legacy-pashto-article",
+    translations: {
+      ps: {
+        title: "د یوه اساسي حق په اړه",
+        description: "### د مقالې لومړۍ برخه\n\n" + "دا یوه اوږده مقاله ده. ".repeat(35),
+        link: "",
+      },
+    },
+  }];
+
+  await page.goto("/ps/work");
+  await page.getByRole("link", { name: "د یوه اساسي حق په اړه" }).click();
+
+  await expect(page).toHaveURL(/\/ps\/perspectives\/legacy-pashto-article$/);
+  await expect(page.getByRole("heading", { name: "د یوه اساسي حق په اړه", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "د مقالې لومړۍ برخه", level: 3 })).toBeVisible();
+});
+
 test("Stale saved media lists do not replace the complete localized media list", async ({ page }) => {
   const mocks = await mockSupabase(page);
   mocks.content[3].media = [{
@@ -112,6 +133,11 @@ test("Stale saved media lists do not replace the complete localized media list",
     await page.goto(localePath);
     await expect(page.getByText("Manara Magazine", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Channel 4 News", { exact: true }).first()).toBeVisible();
+    await expect(page.locator("#perspectives .work-perspectives-card").first())
+      .toBeVisible();
+    await expect(page.locator("#perspectives .work-perspectives-card").first()
+      .getByRole("link").first())
+      .toHaveAttribute("target", "_blank");
   }
 });
 
