@@ -110,5 +110,63 @@ export const workDefaults = {
       link:
         "https://www.vl.no/nyheter/jeg-skjonte-ikke-hvor-modige-foreldrene-mine-var/311082",
     },
+    {
+      name: "Democracy Now!",
+      year: "2023",
+      subject: "Afghanistans humanitære krise og talibanstyrets angrep på kvinners rettigheter",
+      link:
+        "https://www.democracynow.org/2023/5/4/afghanistan_humanitarian_crisis",
+    },
+    {
+      name: "VOA Pashto / Ashna",
+      year: "2019",
+      subject: "Interview med Farzana Kochai om Afghanistan",
+      link: "https://www.youtube.com/watch?v=JQzh6JDGigE",
+    },
+    {
+      name: "Dagsavisen",
+      year: "2022",
+      subject: "Afghansk kvinneaktivist om Talibans maktovertakelse og kvinners rettigheter",
+      link:
+        "https://www.dagsavisen.no/nyheter/afghansk-kvinneaktivist-jeg-trodde-aldri-taliban-ville-komme-tilbake/5723399",
+    },
+    {
+      name: "Nansen Fredssenter",
+      year: "2022",
+      subject: "Panelsamtale om kjønnsapartheid under Taliban",
+      link: "https://peace.no/kjonnsapartheid-under-taliban/",
+    },
+    {
+      name: "ABC Radio National",
+      year: "2021",
+      subject: "The female Afghan MP fighting for democracy under Taliban rule",
+      link:
+        "https://www.abc.net.au/listen/programs/sundayextra/farzana-kochai/13507662",
+    },
+    {
+      name: "Women for Politics",
+      year: "2022",
+      subject: "Profil av afghanske kvinnelige politiske ledere i eksil",
+      link:
+        "https://www.womenforpolitics.com/post/beyond-victims-2022-afghanistan",
+    },
+    {
+      name: "DW News",
+      year: "2021",
+      subject: "Hvorfor hun valgte å bli i Kabul",
+      link: "https://www.youtube.com/watch?v=MJDf53RtWQw",
+    },
+    {
+      name: "Faces of Peace",
+      year: "2021",
+      subject: "Intervju om fred, Taliban og Afghanistans fremtid",
+      link: "https://www.faces-of-peace.org/farzana-kochai/",
+    },
+    {
+      name: "Channel 4 News",
+      year: "2021",
+      subject: "Afghanske kvinner som kjemper mot Taliban",
+      link: "https://www.youtube.com/watch?v=acriJqfF-kw",
+    },
   ],
 };

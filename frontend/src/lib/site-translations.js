@@ -109,6 +109,15 @@ const english = {
     media: [
       { name: 'Manara Magazine', year: '2023', subject: 'Women, inequality and politics in Afghanistan', link: 'https://manaramagazine.org/2023/05/farzana-kochai-politics-afghanistan/' },
       { name: 'Vårt Land', year: '2022', subject: 'Democracy, women’s rights and displacement', link: 'https://www.vl.no/nyheter/jeg-skjonte-ikke-hvor-modige-foreldrene-mine-var/311082' },
+      { name: 'Democracy Now!', year: '2023', subject: 'Afghanistan’s humanitarian crisis and Taliban attacks on women’s rights', link: 'https://www.democracynow.org/2023/5/4/afghanistan_humanitarian_crisis' },
+      { name: 'VOA Pashto / Ashna', year: '2019', subject: 'Interview with Farzana Kochai about Afghanistan', link: 'https://www.youtube.com/watch?v=JQzh6JDGigE' },
+      { name: 'Dagsavisen', year: '2022', subject: 'Afghan women’s activist on the Taliban takeover and women’s rights', link: 'https://www.dagsavisen.no/nyheter/afghansk-kvinneaktivist-jeg-trodde-aldri-taliban-ville-komme-tilbake/5723399' },
+      { name: 'Nansen Fredssenter', year: '2022', subject: 'Panel discussion on gender apartheid under the Taliban', link: 'https://peace.no/kjonnsapartheid-under-taliban/' },
+      { name: 'ABC Radio National', year: '2021', subject: 'The female Afghan MP fighting for democracy under Taliban rule', link: 'https://www.abc.net.au/listen/programs/sundayextra/farzana-kochai/13507662' },
+      { name: 'Women for Politics', year: '2022', subject: 'Profile of Afghan women political leaders in exile', link: 'https://www.womenforpolitics.com/post/beyond-victims-2022-afghanistan' },
+      { name: 'DW News', year: '2021', subject: 'Why she decided to stay in Kabul', link: 'https://www.youtube.com/watch?v=MJDf53RtWQw' },
+      { name: 'Faces of Peace', year: '2021', subject: 'Interview on peace, the Taliban and Afghanistan’s future', link: 'https://www.faces-of-peace.org/farzana-kochai/' },
+      { name: 'Channel 4 News', year: '2021', subject: 'Afghan women taking on the Taliban', link: 'https://www.youtube.com/watch?v=acriJqfF-kw' },
     ],
   },
   contact: {
@@ -236,6 +245,15 @@ const pashto = {
     media: [
       { name: 'Manara Magazine', year: '۲۰۲۳', subject: 'په افغانستان کې ښځې، نابرابري او سیاست', link: english.work.media[0].link },
       { name: 'Vårt Land', year: '۲۰۲۲', subject: 'ډیموکراسي، د ښځو حقونه او بې‌ځایه کېدل', link: english.work.media[1].link },
+      { name: 'Democracy Now!', year: '۲۰۲۳', subject: 'د افغانستان انساني بحران او د طالبان د ښځو حقونو پر ضد هڅې', link: english.work.media[2].link },
+      { name: 'VOA Pashto / Ashna', year: '۲۰۱۹', subject: 'د افغانستان په اړه د فرزانه کوچايي سره مرکه', link: english.work.media[3].link },
+      { name: 'Dagsavisen', year: '۲۰۲۲', subject: 'د افغانستان د ښځو فعالې د طالبان واک‌نیولو او د ښځو حقونو په اړه مرکه', link: english.work.media[4].link },
+      { name: 'Nansen Fredssenter', year: '۲۰۲۲', subject: 'د طالبان پر مهال د جنډر آپارتاید په اړه پینل بحث', link: english.work.media[5].link },
+      { name: 'ABC Radio National', year: '۲۰۲۱', subject: 'د افغانستان ښځينه ولسي غړۍ چې د طالبان واکمنۍ لاندې د ډیموکراسۍ لپاره مبارزه کوي', link: english.work.media[6].link },
+      { name: 'Women for Politics', year: '۲۰۲۲', subject: 'د تبعید کې د افغان ښځو سیاسي مشرانو پېژنښه', link: english.work.media[7].link },
+      { name: 'DW News', year: '۲۰۲۱', subject: 'ولې هغې په کابل کې پاتې کیدو پریکړه وکړه', link: english.work.media[8].link },
+      { name: 'Faces of Peace', year: '۲۰۲۱', subject: 'د سولې، طالبانو او د افغانستان د راتلونکې په اړه مرکه', link: english.work.media[9].link },
+      { name: 'Channel 4 News', year: '۲۰۲۱', subject: 'هغه افغانې ښځې چې د طالبانو سره مبارزه کوي', link: english.work.media[10].link },
     ],
   },
   contact: {
