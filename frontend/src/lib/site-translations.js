@@ -58,6 +58,8 @@ const english = {
     headline: 'Work that builds bridges.',
     introduction: 'Between people and institutions. Between research and practice. Between experience, knowledge and action.',
     perspective: 'My work has taken me from parliamentary politics and institution building in Afghanistan to research, human rights work and dialogue in Norway and internationally.',
+    articleFilterLabel: 'Filter articles by language',
+    allArticleLanguages: 'All languages',
     nav: { home: 'Home', about: 'About', work: 'Work', contact: 'Contact' },
     links: { explore: 'Explore publications ↓', experience: 'See experience →', perspectives: 'Perspectives & updates ↓', read: 'Read publication', readPerspective: 'Read more', evidence: 'View documentation ↗', contact: 'Get in touch ↗', home: 'Back to home ↑' },
     sections: {
@@ -300,6 +302,8 @@ const pashto = {
     headline: 'هغه کار چې پلونه جوړوي.',
     introduction: 'د خلکو او بنسټونو ترمنځ؛ د څېړنې او عمل ترمنځ؛ د تجربې، پوهې او هڅو ترمنځ.',
     perspective: 'زما کاري سفر په افغانستان کې له پارلماني سیاست او د بنسټونو له جوړولو څخه په ناروې او نړیواله کچه څېړنې، بشري حقونو او خبرو اترو ته غځېدلی دی.',
+    articleFilterLabel: 'مقالې د ژبې له مخې چاڼ کړئ',
+    allArticleLanguages: 'ټولې ژبې',
     nav: { home: 'کور', about: 'زما په اړه', work: 'کار', contact: 'اړیکه' },
     links: { explore: 'خپرونې وګورئ ↓', experience: 'تجربه وګورئ ←', perspectives: 'لیدلوري او تازه‌معلومات ↓', read: 'خپرونه ولولئ', readPerspective: 'نور ولولئ', evidence: 'اسناد وګورئ ↗', contact: 'اړیکه ونیسئ ←', home: 'بېرته کور ته ↑' },
     sections: {
@@ -376,6 +380,8 @@ const norwegian = {
   about: { ...aboutDefaults, labels: { story: 'Min historie', areas: 'Erfaring og engasjement', areasTitle: 'Det som former arbeidet mitt', nature: 'Utenfor arbeidslivet', closing: '', contact: 'Ta kontakt', imageHero: 'Farzana i fjellandskap', imageStory: 'Farzana sammen med mennesker', imageNature: 'Farzana på tur i norsk natur' } },
   work: {
     ...workDefaults,
+    articleFilterLabel: 'Filtrer artikler etter språk',
+    allArticleLanguages: 'Alle språk',
     nav: { home: 'Hjem', about: 'Om meg', work: 'Arbeid', contact: 'Kontakt' },
     links: { explore: 'Utforsk publikasjoner ↓', experience: 'Se erfaring →', perspectives: 'Perspektiver & oppdateringer ↓', read: 'Les publikasjonen', readPerspective: 'Les mer', evidence: 'Se dokumentasjon ↗', contact: 'Ta kontakt ↗', home: 'Til forsiden ↑' },
     sections: { perspective: 'PERSPEKTIV', knowledge: '01 / KUNNSKAP', publications: 'Forskning & publikasjoner', publicationsDescription: 'Akademisk forskning, faglige analyser og bidrag til offentlig kunnskapsutvikling.', perspectivesEyebrow: '05 / MENINGER · REFLEKSJONER · OPPDATERINGER', perspectives: 'Perspektiver & oppdateringer', perspectivesDescription: 'Meningsinnlegg, refleksjoner og oppdateringer om temaer og ideer som preger arbeidet mitt.', perspectivesEmpty: 'Nye perspektiver og oppdateringer publiseres her.', motivation: 'DET SOM DRIVER MEG', quote: 'Kunnskap får verdi når den bidrar til forståelse, deltakelse og muligheten til å skape endring.', practice: '02 / PRAKSIS', experience: 'Profesjonell erfaring', experienceDescription: 'Arbeid i politikk, utvikling, institusjoner og sivilsamfunn.', experienceStoryTitle: 'På tvers av lokalsamfunn, institusjoner og landegrenser', engagement: '03 / ENGASJEMENT', engagementTitle: 'Dialog, menneskerettigheter & samfunn', engagementDescription: 'Foredrag, fasilitering og engasjement i Norge og internasjonalt.', public: '04 / I OFFENTLIGHETEN', media: 'Intervjuer & mediebidrag', mediaDescription: 'Utvalgte intervjuer og omtaler om politikk, demokrati og menneskerettigheter.', collaboration: 'SAMARBEID', contactTitle: 'Har du en idé vi kan utvikle sammen?', contactText: 'Jeg er interessert i samarbeid innen forskning, menneskerettigheter, samfunnsutvikling, foredrag og dialog.', signature: 'FARZANA ELHAM KOCHAI', footer: '© {year} Farzana Elham Kochai', decoration: 'ARBEID & ENGASJEMENT' },

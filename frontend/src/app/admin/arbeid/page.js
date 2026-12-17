@@ -4,60 +4,57 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { workDefaults } from "@/lib/work-content";
+import { getTranslations } from "@/lib/site-translations";
+import { getAdminTranslations } from "@/lib/admin-translations";
+import { adminPath, useAdminLocaleState } from "@/lib/admin-locale";
+import { getLocale, localePath } from "@/lib/locales";
+import {
+  getLocalizedContent,
+  getPerspectiveArticles,
+  saveLocalizedContent,
+} from "@/lib/localized-content";
 
 const sections = [
   {
     key: "publications",
-    title: "Forskning og publikasjoner",
+    title: "publications",
     fields: [
-      ["category", "Kategori"],
-      ["year", "År"],
-      ["title", "Tittel"],
-      ["organization", "Institusjon / utgiver"],
-      ["description", "Beskrivelse"],
-      ["link", "Lenke"],
-    ],
-  },
-  {
-    key: "perspectives",
-    title: "Meningsinnlegg og oppdateringer",
-    fields: [
-      ["category", "Kategori"],
-      ["year", "År"],
-      ["title", "Tittel"],
-      ["description", "Beskrivelse"],
-      ["link", "Lenke"],
+      ["category", "category"],
+      ["year", "year"],
+      ["title", "title"],
+      ["organization", "organization"],
+      ["description", "description"],
+      ["link", "link"],
     ],
   },
   {
     key: "experiences",
-    title: "Profesjonell erfaring",
+    title: "experiences",
     fields: [
-      ["years", "Periode"],
-      ["role", "Stilling / rolle"],
-      ["organization", "Organisasjon"],
-      ["description", "Beskrivelse"],
+      ["years", "years"],
+      ["role", "role"],
+      ["organization", "organization"],
+      ["description", "description"],
     ],
   },
   {
     key: "engagements",
-    title: "Prosjekter, dialog og engasjement",
+    title: "engagements",
     fields: [
-      ["year", "År / periode"],
-      ["title", "Tittel"],
-      ["description", "Beskrivelse"],
-      ["link", "Lenke"],
+      ["year", "year"],
+      ["title", "title"],
+      ["description", "description"],
+      ["link", "link"],
     ],
   },
   {
     key: "media",
-    title: "Mediebidrag",
+    title: "media",
     fields: [
-      ["year", "År"],
-      ["name", "Medie / publikasjon"],
-      ["subject", "Tema"],
-      ["link", "Lenke"],
+      ["year", "year"],
+      ["name", "name"],
+      ["subject", "subject"],
+      ["link", "link"],
     ],
   },
 ];
@@ -66,11 +63,18 @@ const inputClass =
   "mt-2 w-full rounded border border-stone-300 bg-white p-3 text-base";
 
 export default function WorkAdmin() {
+  const { locale, ready: localeReady } = useAdminLocaleState();
+  const copy = getAdminTranslations(locale);
+  const ui = copy.work;
+  const defaults = getTranslations(locale).work;
   const [loading, setLoading] = useState(true);
   const [allowed, setAllowed] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [rowExists, setRowExists] = useState(false);
-  const [content, setContent] = useState(workDefaults);
+  const [content, setContent] = useState(getTranslations("no").work);
+  const [storedContent, setStoredContent] = useState({});
+  const [loadedLocale, setLoadedLocale] = useState(null);
+  const [articles, setArticles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
 
@@ -78,78 +82,89 @@ export default function WorkAdmin() {
     let active = true;
 
     async function load() {
+      if (!localeReady) return;
+      setLoading(true);
+      setSignedIn(false);
+      setAllowed(false);
+      setRowExists(false);
+      setLoadedLocale(null);
+      setStatus("");
       if (!supabase) {
         setLoading(false);
+        setLoadedLocale(locale);
         return;
       }
 
-      const { data: authData, error: authError } =
-        await supabase.auth.getUser();
+      try {
+        const { data: authData, error: authError } =
+          await supabase.auth.getUser();
+        if (!active) return;
+        if (authError) throw authError;
 
-      if (!active) return;
+        const user = authData?.user;
 
-      const user = authData?.user;
+        if (!user) {
+          setLoading(false);
+          return;
+        }
 
-      if (authError || !user) {
-        setLoading(false);
-        return;
+        setSignedIn(true);
+
+        const { data: role, error: roleError } = await supabase
+          .from("admin_users")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (!active) return;
+        if (roleError) throw roleError;
+
+        if (!role) {
+          setLoading(false);
+          return;
+        }
+
+        setAllowed(true);
+
+        const { data, error } = await supabase
+          .from("site_content")
+          .select("content")
+          .eq("id", 3)
+          .maybeSingle();
+        if (!active) return;
+        if (error) throw error;
+
+        if (!data) {
+          setStatus(copy.common.missingRow);
+        } else {
+          setRowExists(true);
+          setStoredContent(data.content);
+          const localized = getLocalizedContent(data.content, locale, defaults);
+          setContent({
+            ...localized,
+            publications: Array.isArray(localized.publications)
+              ? localized.publications
+              : defaults.publications,
+            experiences: Array.isArray(localized.experiences)
+              ? localized.experiences
+              : defaults.experiences,
+            engagements: Array.isArray(localized.engagements)
+              ? localized.engagements
+              : defaults.engagements,
+            media: Array.isArray(localized.media)
+              ? localized.media
+              : defaults.media,
+          });
+          setArticles(getPerspectiveArticles(data.content));
+        }
+      } catch (error) {
+        if (!active) return;
+        setStatus(`${copy.common.errorLoading}: ${error.message}`);
+      } finally {
+        if (active) {
+          setLoadedLocale(locale);
+          setLoading(false);
+        }
       }
-
-      setSignedIn(true);
-
-      const { data: role, error: roleError } = await supabase
-        .from("admin_users")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (!active) return;
-
-      if (roleError || !role) {
-        setLoading(false);
-        return;
-      }
-
-      setAllowed(true);
-
-      const { data, error } = await supabase
-        .from("site_content")
-        .select("content")
-        .eq("id", 3)
-        .maybeSingle();
-
-      if (!active) return;
-
-      if (error) {
-        setStatus(`Kunne ikke hente innhold: ${error.message}`);
-      } else if (!data) {
-        setStatus(
-          "Innholdsraden med id = 3 mangler i Supabase. Opprett den før du lagrer."
-        );
-      } else {
-        setRowExists(true);
-        setContent({
-          ...workDefaults,
-          ...data.content,
-          publications: Array.isArray(data.content?.publications)
-            ? data.content.publications
-            : workDefaults.publications,
-          experiences: Array.isArray(data.content?.experiences)
-            ? data.content.experiences
-            : workDefaults.experiences,
-          engagements: Array.isArray(data.content?.engagements)
-            ? data.content.engagements
-            : workDefaults.engagements,
-          media: Array.isArray(data.content?.media)
-            ? data.content.media
-            : workDefaults.media,
-          perspectives: Array.isArray(data.content?.perspectives)
-            ? data.content.perspectives
-            : workDefaults.perspectives,
-        });
-      }
-
-      setLoading(false);
     }
 
     load();
@@ -157,7 +172,7 @@ export default function WorkAdmin() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [copy.common.errorLoading, copy.common.missingRow, defaults, locale, localeReady]);
 
   function updateField(key, value) {
     setContent((previous) => ({
@@ -187,7 +202,7 @@ export default function WorkAdmin() {
   }
 
   function removeItem(section, index) {
-    if (!window.confirm("Vil du fjerne denne oppføringen?")) return;
+    if (!window.confirm(`${copy.common.remove}?`)) return;
 
     setContent((previous) => ({
       ...previous,
@@ -208,100 +223,168 @@ export default function WorkAdmin() {
     });
   }
 
+  function addArticle() {
+    setArticles(previous => [
+      ...previous,
+      {
+        id: crypto.randomUUID(),
+        translations: {
+          [locale]: { category: "", year: "", title: "", description: "", link: "" },
+        },
+      },
+    ]);
+  }
+
+  function addArticleTranslation(articleId) {
+    setArticles(previous => previous.map(article => article.id === articleId
+      ? {
+        ...article,
+        translations: {
+          ...article.translations,
+          [locale]: { category: "", year: "", title: "", description: "", link: "" },
+        },
+      }
+      : article));
+  }
+
+  function updateArticle(articleId, field, value) {
+    setArticles(previous => previous.map(article => article.id === articleId
+      ? {
+        ...article,
+        translations: {
+          ...article.translations,
+          [locale]: { ...article.translations[locale], [field]: value },
+        },
+      }
+      : article));
+  }
+
+  function removeArticleTranslation(articleId) {
+    if (!window.confirm(`${copy.common.remove}?`)) return;
+
+    setArticles(previous => previous.flatMap(article => {
+      if (article.id !== articleId) return [article];
+      const translations = { ...article.translations };
+      delete translations[locale];
+      return Object.keys(translations).length ? [{ ...article, translations }] : [];
+    }));
+  }
+
+  function moveArticle(index, direction) {
+    setArticles(previous => {
+      const target = index + direction;
+      if (target < 0 || target >= previous.length) return previous;
+      const next = [...previous];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
   async function save() {
-    if (!supabase || !allowed || !rowExists) return;
+    if (!supabase || !allowed || !rowExists || loadedLocale !== locale) return;
 
     setBusy(true);
-    setStatus("Lagrer …");
+    setStatus(copy.common.saving);
 
     try {
+      const updatedContent = {
+        ...saveLocalizedContent(storedContent, locale, content),
+        perspectiveArticles: articles,
+      };
       const { data, error } = await supabase
         .from("site_content")
         .update({
-          content,
+          content: updatedContent,
           updated_at: new Date().toISOString(),
         })
         .eq("id", 3)
         .select("id");
 
       if (error) {
-        setStatus(`Kunne ikke lagre: ${error.message}`);
+        setStatus(`${copy.common.errorSaving}: ${error.message}`);
       } else if (!data?.length) {
-        setStatus("Ingen rad ble oppdatert. Kontroller id = 3 og tilgang.");
+        setStatus(copy.common.missingRow);
       } else {
-        setStatus("Lagret! Endringene er klare til å vises på Arbeid-siden.");
+        setStoredContent(updatedContent);
+        setStatus(ui.saved);
       }
     } catch (error) {
-      setStatus(`En feil oppstod: ${error.message}`);
+      setStatus(`${copy.common.errorSaving}: ${error.message}`);
     } finally {
       setBusy(false);
     }
   }
 
   if (!supabase) {
-    return <main className="admin-page">Supabase er ikke konfigurert.</main>;
+    return (
+      <main className="admin-page" lang={getLocale(locale)?.lang} dir={getLocale(locale)?.dir}>
+        {copy.common.notConfigured}
+      </main>
+    );
   }
 
-  if (loading) {
-    return <main className="admin-page">Kontrollerer tilgang …</main>;
+  if (loading || loadedLocale !== locale) {
+    return (
+      <main className="admin-page" lang={getLocale(locale)?.lang} dir={getLocale(locale)?.dir}>
+        {copy.common.checking}
+      </main>
+    );
   }
 
   if (!signedIn) {
     return (
-      <main className="admin-page">
-        Du må først <Link href="/admin">logge inn</Link>.
+      <main className="admin-page" lang={getLocale(locale)?.lang} dir={getLocale(locale)?.dir}>
+        {copy.common.loginRequired} <Link href={adminPath("/admin", locale)}>{copy.common.login}</Link>.
       </main>
     );
   }
 
   if (!allowed) {
     return (
-      <main className="admin-page">
-        Denne kontoen har ikke administratorrettigheter.
+      <main className="admin-page" lang={getLocale(locale)?.lang} dir={getLocale(locale)?.dir}>
+        {copy.common.unauthorized}
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#faf8f3] px-5 py-10 text-[#24352e]">
+    <main
+      className="min-h-screen bg-[#faf8f3] px-5 py-10 text-[#24352e]"
+      lang={getLocale(locale)?.lang}
+      dir={getLocale(locale)?.dir}
+    >
       <div className="mx-auto max-w-4xl">
         <nav className="mb-8 flex flex-wrap gap-6 text-sm">
-          <Link href="/admin/dashboard" className="underline">
-            ← Dashboard
+          <Link href={adminPath("/admin/dashboard", locale)} className="underline">
+            ← {copy.common.dashboard}
           </Link>
-          <Link href="/arbeid" className="underline">
-            Se Arbeid
+          <Link href={localePath(locale, "work")} className="underline">
+            {copy.common.view} {ui.previewLink}
           </Link>
         </nav>
 
         <p className="text-xs font-bold tracking-[3px] text-[#9b7b4b]">
-          FARZANA.NO / ADMINISTRASJON
+          FARZANA.NO / {copy.common.admin}
         </p>
 
         <h1 className="mb-4 mt-3 font-serif text-4xl">
-          Rediger arbeid
+          {ui.title}
         </h1>
 
         <p className="mb-10 text-stone-600">
-          Administrer publikasjoner, meningsinnlegg, oppdateringer, erfaring,
-          prosjekter og mediebidrag.
-          Husk å lagre når du har gjort endringer.
+          {ui.description}
         </p>
 
         <section className="admin-card">
           <h2 className="mb-6 font-serif text-2xl">
-            Introduksjon
+            {ui.intro}
           </h2>
 
-          {[
-            ["eyebrow", "Overtekst"],
-            ["headline", "Hovedtittel"],
-            ["introduction", "Introduksjon"],
-            ["perspective", "Perspektiv"],
-          ].map(([key, label]) => (
+          {Object.entries(ui.introFields).map(([key, label]) => (
             <label key={key} className="mb-5 block text-sm font-medium">
               {label}
               <textarea
+                dir="auto"
                 className={inputClass}
                 rows={key === "perspective" ? 5 : 2}
                 value={content[key] ?? ""}
@@ -315,10 +398,10 @@ export default function WorkAdmin() {
           <section className="admin-card" key={section.key}>
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-serif text-2xl">
-                {section.title}
+                {ui.sections[section.title]}
               </h2>
               <span className="text-sm text-stone-500">
-                {content[section.key]?.length ?? 0} oppføringer
+                {ui.entries.replace("{count}", String(content[section.key]?.length ?? 0))}
               </span>
             </div>
 
@@ -328,13 +411,14 @@ export default function WorkAdmin() {
                 className="mb-6 rounded-lg border border-stone-200 bg-stone-50 p-5"
               >
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                  <strong>Oppføring {index + 1}</strong>
+                  <strong>{ui.entry.replace("{number}", String(index + 1))}</strong>
 
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       disabled={busy || index === 0}
                       onClick={() => moveItem(section.key, index, -1)}
+                      aria-label={copy.common.moveUp}
                     >
                       ↑
                     </button>
@@ -345,6 +429,7 @@ export default function WorkAdmin() {
                         index === content[section.key].length - 1
                       }
                       onClick={() => moveItem(section.key, index, 1)}
+                      aria-label={copy.common.moveDown}
                     >
                       ↓
                     </button>
@@ -354,20 +439,21 @@ export default function WorkAdmin() {
                       disabled={busy}
                       onClick={() => removeItem(section.key, index)}
                     >
-                      Fjern
+                      {copy.common.remove}
                     </button>
                   </div>
                 </div>
 
-                {section.fields.map(([field, label]) => (
+                {section.fields.map(([field, labelKey]) => (
                   <label
                     key={field}
                     className="mb-4 block text-sm font-medium"
                   >
-                    {label}
+                    {ui.fields[labelKey]}
 
                     {field === "description" ? (
                       <textarea
+                        dir="auto"
                         className={inputClass}
                         rows={4}
                         value={item[field] ?? ""}
@@ -382,6 +468,7 @@ export default function WorkAdmin() {
                       />
                     ) : (
                       <input
+                        dir={field === "link" ? "ltr" : "auto"}
                         className={inputClass}
                         type={field === "link" ? "url" : "text"}
                         value={item[field] ?? ""}
@@ -403,14 +490,77 @@ export default function WorkAdmin() {
             <button
               type="button"
               disabled={busy}
-              onClick={() =>
-                addItem(section.key, section.fields)
-              }
+              onClick={() => addItem(section.key, section.fields)}
             >
-              + Legg til oppføring
+              + {ui.addEntry}
             </button>
           </section>
         ))}
+
+        <section className="admin-card">
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl">{ui.articleTitle}</h2>
+              <p className="mt-2 text-stone-600">{ui.articleDescription}</p>
+            </div>
+            <button type="button" disabled={busy} onClick={addArticle}>
+              + {ui.addArticle.replace("{language}", getLocale(locale)?.label || locale)}
+            </button>
+          </div>
+          {articles.map((article, index) => {
+            const translation = article.translations?.[locale];
+            const title = translation?.title
+              || Object.values(article.translations || {}).find(item => item.title)?.title
+              || ui.untitled;
+            const availableLanguages = Object.keys(article.translations || {})
+              .map(code => getLocale(code)?.label || code)
+              .join(", ");
+
+            return (
+              <article key={article.id} className="mb-6 rounded-lg border border-stone-200 bg-stone-50 p-5">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <strong>{ui.article} {index + 1}: {title}</strong>
+                    <p className="mt-1 text-sm text-stone-600">
+                      {ui.languages}: {availableLanguages || "—"}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={busy || index === 0} onClick={() => moveArticle(index, -1)} aria-label={copy.common.moveUp}>↑</button>
+                    <button type="button" disabled={busy || index === articles.length - 1} onClick={() => moveArticle(index, 1)} aria-label={copy.common.moveDown}>↓</button>
+                    {translation && (
+                      <button type="button" className="danger" disabled={busy} onClick={() => removeArticleTranslation(article.id)}>
+                        {ui.removeLanguage}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {!translation ? (
+                  <div>
+                    <p>{ui.noTranslation.replace("{language}", getLocale(locale)?.label || locale)}</p>
+                    <button type="button" disabled={busy} onClick={() => addArticleTranslation(article.id)}>
+                      + {ui.addTranslation.replace("{language}", getLocale(locale)?.label || locale)}
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="mb-4 text-sm text-stone-600">{ui.translationSaved}</p>
+                    {["category", "year", "title", "description", "link"].map(field => (
+                      <label key={field} className="mb-4 block text-sm font-medium">
+                        {ui.fields[field]}
+                        {field === "description" ? (
+                          <textarea dir="auto" className={inputClass} rows={4} value={translation[field] ?? ""} onChange={event => updateArticle(article.id, field, event.target.value)} />
+                        ) : (
+                          <input dir={field === "link" ? "ltr" : "auto"} className={inputClass} type={field === "link" ? "url" : "text"} value={translation[field] ?? ""} onChange={event => updateArticle(article.id, field, event.target.value)} />
+                        )}
+                      </label>
+                    ))}
+                  </>
+                )}
+              </article>
+            );
+          })}
+        </section>
 
         <div className="sticky bottom-4 z-10 rounded-lg border border-stone-200 bg-white/95 p-4 shadow-lg">
           <button
@@ -419,7 +569,7 @@ export default function WorkAdmin() {
             onClick={save}
             className="rounded bg-[#173a34] px-7 py-3 text-white disabled:opacity-50"
           >
-            {busy ? "Lagrer …" : "Lagre Arbeid"}
+            {busy ? copy.common.saving : copy.common.save}
           </button>
 
           {status && (

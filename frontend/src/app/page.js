@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
 import { getTranslations } from '@/lib/site-translations';
 import { localePath } from '@/lib/locales';
+import { getLocalizedContent, loadLocalizedRecord } from '@/lib/localized-content';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 
 function Photo({ src, className = '', children }) {
@@ -29,32 +30,35 @@ export default function Home({ locale = 'en' }) {
   const [content, setContent] = useState(defaults);
   useEffect(() => {
     if (!supabase) return;
-    supabase.from('site_content').select('content').eq('id', 1).single().then(({ data, error }) => {
-      if (error || !data?.content) return;
+    loadLocalizedRecord(supabase, 1, locale, {
+      legacyFields: ['eyebrow', 'headline', 'introduction', 'quote', 'sections'],
+      sharedFields: ['hero_image', 'quote_image', 'contact_email'],
+      sectionImageCount: defaults.sections.length,
+    }).then(({ data, error }) => {
+      if (error) {
+        console.error(error);
+        return;
+      }
+      if (!data?.content) return;
+      const localizedContent = getLocalizedContent(
+        data.content,
+        locale,
+        defaults,
+        ['hero_image', 'quote_image', 'contact_email'],
+      );
       if (locale === 'no') {
         setContent({
-          ...defaults,
-          ...data.content,
-          headline: data.content.headline === 'Et mer rettferdig, inkluderende og fredelig samfunn'
+          ...localizedContent,
+          headline: localizedContent.headline === 'Et mer rettferdig, inkluderende og fredelig samfunn'
             ? defaults.headline
-            : data.content.headline,
-          introduction: data.content.introduction === 'Jeg arbeider i skjæringspunktet mellom menneskerettigheter, offentlig politikk, forskning og dialog – med mål om å bygge broer mellom kunnskap, mennesker og handling.'
+            : localizedContent.headline,
+          introduction: localizedContent.introduction === 'Jeg arbeider i skjæringspunktet mellom menneskerettigheter, offentlig politikk, forskning og dialog – med mål om å bygge broer mellom kunnskap, mennesker og handling.'
             ? defaults.introduction
-            : data.content.introduction,
+            : localizedContent.introduction,
         });
         return;
       }
-      const sharedContent = data.content;
-      setContent({
-        ...defaults,
-        hero_image: sharedContent.hero_image || defaults.hero_image,
-        quote_image: sharedContent.quote_image || defaults.quote_image,
-        contact_email: sharedContent.contact_email || defaults.contact_email,
-        sections: defaults.sections.map((section, index) => ({
-          ...section,
-          image: sharedContent.sections?.[index]?.image || section.image,
-        })),
-      });
+      setContent(localizedContent);
     });
   }, [defaults, locale]);
   const sections = Array.isArray(content.sections) ? content.sections : defaults.sections;

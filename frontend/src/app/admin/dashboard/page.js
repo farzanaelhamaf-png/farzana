@@ -4,129 +4,107 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-
-const pages = [
-  {
-    title: "Forside",
-    description: "Endre hovedbilde, introduksjon og arbeidsområder.",
-    icon: "⌂",
-    href: "/admin/forside",
-    status: "Klar",
-  },
-  {
-    title: "Om meg",
-    description: "Rediger personlig historie, erfaringer og fotografier.",
-    icon: "◉",
-    href: "/admin/om-meg",
-    status: "Klar",
-  },
-  {
-    title: "Forskning og publikasjoner",
-    description: "Masteroppgave, forskningsrapporter og artikler.",
-    icon: "▤",
-    href: "/admin/arbeid",
-    status: "Klar",
-  },
-  {
-    title: "Meldinger",
-    description: "Les og administrer henvendelser fra kontaktskjemaet.",
-    icon: "✉",
-    href: "/admin/meldinger",
-    status: "Klar",
-    },
-  {
-    title: "Prosjekter",
-    description: "Vis frem prosjekter, samarbeid og aktiviteter.",
-    icon: "◇",
-    href: null,
-    status: "Kommer",
-  },
-];
+import { getAdminTranslations } from "@/lib/admin-translations";
+import { adminPath, useAdminLocaleState } from "@/lib/admin-locale";
+import { getLocale, localePath } from "@/lib/locales";
 
 export default function AdminDashboard() {
-  const [status, setStatus] = useState("loading");
+  const { locale, ready: localeReady } = useAdminLocaleState();
+  const copy = getAdminTranslations(locale);
+  const localeInfo = getLocale(locale);
+  const [status, setStatus] = useState(supabase ? "loading" : "error");
+  const [errorMessage, setErrorMessage] = useState("");
+  const pages = [
+    { key: "home", icon: "⌂", href: "/admin/forside" },
+    { key: "about", icon: "◉", href: "/admin/om-meg" },
+    { key: "work", icon: "▤", href: "/admin/arbeid" },
+    { key: "messages", icon: "✉", href: "/admin/meldinger" },
+    { key: "projects", icon: "◇", href: null },
+  ];
 
   useEffect(() => {
-    if (!supabase) {
-      setStatus("error");
-      return;
-    }
+    if (!localeReady || !supabase) return;
 
     async function checkAccess() {
-      const { data: { user }, error } =
-        await supabase.auth.getUser();
+      try {
+        const { data: { user }, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (!user) {
+          setStatus("unauthorized");
+          return;
+        }
 
-      if (error || !user) {
-        setStatus("unauthorized");
-        return;
+        const { data, error: roleError } = await supabase
+          .from("admin_users")
+          .select("user_id")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (roleError) throw roleError;
+        setStatus(data ? "ready" : "unauthorized");
+      } catch (error) {
+        setErrorMessage(`${copy.common.errorLoading}: ${error.message}`);
+        setStatus("error");
       }
-
-      const { data, error: roleError } = await supabase
-        .from("admin_users")
-        .select("user_id")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      setStatus(!roleError && data ? "ready" : "unauthorized");
     }
 
     checkAccess();
-  }, []);
+  }, [copy.common.errorLoading, localeReady]);
 
   if (status === "loading") {
-    return <main className="dashboard-message">Kontrollerer tilgang …</main>;
+    return <main className="dashboard-message" lang={localeInfo?.lang} dir={localeInfo?.dir}>{copy.common.checking}</main>;
   }
 
   if (status !== "ready") {
     return (
-      <main className="dashboard-message">
-        <h1>Ingen administratortilgang</h1>
-        <p>Logg inn med en godkjent administratorkonto.</p>
-        <Link href="/admin">Gå til innlogging</Link>
+      <main className="dashboard-message" lang={localeInfo?.lang} dir={localeInfo?.dir}>
+        <h1>{status === "error" ? (supabase ? copy.common.errorLoading : copy.common.notConfigured) : copy.dashboard.accessDenied}</h1>
+        <p>{status === "error" ? (errorMessage || copy.common.notConfigured) : copy.dashboard.accessDescription}</p>
+        {status !== "error" && <Link href={adminPath("/admin", locale)}>{copy.common.login}</Link>}
       </main>
     );
   }
 
   return (
-    <main className="dashboard">
+    <main className="dashboard" lang={localeInfo?.lang} dir={localeInfo?.dir}>
       <header className="dashboard-header">
         <div>
           <p className="dashboard-eyebrow">FARZANA.NO</p>
-          <h1>Administrasjon</h1>
-          <p>Velkommen! Her kan du administrere nettsidens innhold.</p>
+          <h1>{copy.dashboard.title}</h1>
+          <p>{copy.dashboard.welcome}</p>
         </div>
-        <Link href="/" className="dashboard-view">
-          Se nettsiden ↗
+        <Link href={localePath(locale, "home")} className="dashboard-view">
+          {copy.common.website} ↗
         </Link>
       </header>
 
       <section className="dashboard-intro">
-        <h2>Nettsidens innhold</h2>
-        <p>Velg siden du ønsker å redigere.</p>
+        <h2>{copy.dashboard.content}</h2>
+        <p>{copy.dashboard.choose}</p>
       </section>
 
       <section className="dashboard-grid">
         {pages.map((page) => {
+          const [title, description] = copy.dashboard.pages[page.key];
           const inner = (
             <>
               <div className="dashboard-card-top">
                 <span className="dashboard-icon">{page.icon}</span>
-                <span className="dashboard-status">{page.status}</span>
+                <span className="dashboard-status">{page.href ? copy.dashboard.ready : copy.dashboard.comingStatus}</span>
               </div>
-              <h3>{page.title}</h3>
-              <p>{page.description}</p>
+              <h3>{title}</h3>
+              <p>{description}</p>
               <span className="dashboard-action">
-                {page.href ? "Rediger siden →" : "Under utvikling"}
+                {page.href ? copy.dashboard.edit : copy.dashboard.coming}
               </span>
             </>
           );
 
           return page.href ? (
-            <Link className="dashboard-card" href={page.href} key={page.title}>
+            <Link className="dashboard-card" href={adminPath(page.href, locale)} key={page.key}>
               {inner}
             </Link>
           ) : (
-            <div className="dashboard-card dashboard-disabled" key={page.title}>
+            <div className="dashboard-card dashboard-disabled" key={page.key}>
               {inner}
             </div>
           );

@@ -5,7 +5,12 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { workDefaults } from "@/lib/work-content";
 import { getTranslations } from "@/lib/site-translations";
-import { localePath } from "@/lib/locales";
+import { getLocale, localePath, locales } from "@/lib/locales";
+import {
+  getLocalizedContent,
+  getPerspectiveVariants,
+  loadLocalizedRecord,
+} from "@/lib/localized-content";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 function SectionHeading({ eyebrow, title, description }) {
@@ -21,6 +26,8 @@ function SectionHeading({ eyebrow, title, description }) {
 export default function ArbeidPage({ locale = "no" }) {
   const translated = getTranslations(locale);
   const [content, setContent] = useState(locale === "no" ? workDefaults : translated.work);
+  const [articleFilter, setArticleFilter] = useState("all");
+  const [articleVariants, setArticleVariants] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -30,24 +37,32 @@ export default function ArbeidPage({ locale = "no" }) {
         return;
       }
 
-      const { data, error: fetchError } = await supabase
-        .from("site_content")
-        .select("content")
-        .eq("id", 3)
-        .maybeSingle();
+      const { data, error: fetchError } = await loadLocalizedRecord(
+        supabase,
+        3,
+        locale,
+        {
+          legacyFields: [
+            "eyebrow", "headline", "introduction", "perspective",
+            "publications", "engagements", "media", "perspectives",
+          ],
+          articleFields: ["perspectiveArticles"],
+        },
+      );
 
       if (!active) return;
 
       if (fetchError) {
         console.error(fetchError);
       } else if (data?.content) {
-        const perspectives = Array.isArray(data.content.perspectives)
-          ? data.content.perspectives
-          : [];
-
-        setContent(previous => locale === "no"
-          ? { ...workDefaults, ...data.content, perspectives }
-          : { ...previous, perspectives });
+        const defaults = locale === "no" ? workDefaults : translated.work;
+        const localizedContent = getLocalizedContent(data.content, locale, defaults);
+        setContent({
+          ...localizedContent,
+        });
+        setArticleVariants(
+          getPerspectiveVariants(data.content).filter(article => getLocale(article.locale))
+        );
       }
 
     }
@@ -57,9 +72,11 @@ export default function ArbeidPage({ locale = "no" }) {
     return () => {
       active = false;
     };
-  }, [locale]);
+  }, [locale, translated.work]);
 
   const ui = translated.work;
+  const articleFilterLabel = ui.articleFilterLabel || getTranslations("en").work.articleFilterLabel;
+  const allArticleLanguages = ui.allArticleLanguages || getTranslations("en").work.allArticleLanguages;
   const path = page => localePath(locale, page);
 
   const publications = Array.isArray(content.publications)
@@ -74,9 +91,12 @@ export default function ArbeidPage({ locale = "no" }) {
     ? content.media
     : [];
 
-  const perspectives = Array.isArray(content.perspectives)
-    ? content.perspectives
-    : [];
+  const perspectives = articleFilter === "all"
+    ? articleVariants
+    : articleVariants.filter(article => article.locale === articleFilter);
+  const articleLanguages = locales.filter(({ code }) =>
+    articleVariants.some(article => article.locale === code)
+  );
 
   return (
     <main className="work-page">
@@ -91,11 +111,13 @@ export default function ArbeidPage({ locale = "no" }) {
           <h1>{content.headline}</h1>
 
           <p>{content.introduction}</p>
-          <div className="work-hero-links">
-            <a href="#publikasjoner">{ui.links.explore}</a>
-            <a href="#erfaring">{ui.links.experience}</a>
-            <a href="#perspectives">{ui.links.perspectives}</a>
-          </div>
+          <nav className="work-hero-links" aria-label={ui.nav.work}>
+            <a href="#publikasjoner">{ui.sections.publications}</a>
+            <a href="#erfaring">{ui.sections.experience}</a>
+            <a href="#engagement">{ui.sections.engagementTitle}</a>
+            <a href="#media">{ui.sections.media}</a>
+            <a href="#perspectives">{ui.sections.perspectives}</a>
+          </nav>
         </div>
         <div className="work-hero-decoration" aria-hidden="true">
           <span>01 / 05</span>
@@ -166,7 +188,7 @@ export default function ArbeidPage({ locale = "no" }) {
         </div>
       </section>
 
-      <section className="work-section work-engagement-section">
+      <section className="work-section work-engagement-section" id="engagement">
         <SectionHeading
           eyebrow={ui.sections.engagement}
           title={ui.sections.engagementTitle}
@@ -225,11 +247,35 @@ export default function ArbeidPage({ locale = "no" }) {
           title={ui.sections.perspectives}
           description={ui.sections.perspectivesDescription}
         />
+        {articleLanguages.length > 1 && (
+          <div className="mb-6 flex flex-wrap items-center gap-3">
+            <label htmlFor="perspective-language-filter" className="text-sm font-medium">
+              {articleFilterLabel}
+            </label>
+            <select
+              id="perspective-language-filter"
+              className="rounded border border-stone-300 bg-white px-3 py-2 text-sm"
+              value={articleFilter}
+              onChange={event => setArticleFilter(event.target.value)}
+            >
+              <option value="all">{allArticleLanguages}</option>
+              {articleLanguages.map(language => (
+                <option key={language.code} value={language.code}>{language.label}</option>
+              ))}
+            </select>
+          </div>
+        )}
         {perspectives.length ? (
           <div className="work-perspectives-grid">
-            {perspectives.map((item, index) => (
-              <article className="work-perspectives-card" key={`${item.title}-${index}`}>
+            {perspectives.map(item => (
+              <article
+                className="work-perspectives-card"
+                key={`${item.id}-${item.locale}`}
+                lang={getLocale(item.locale)?.lang}
+                dir={getLocale(item.locale)?.dir}
+              >
                 <div className="work-meta">
+                  <span>{getLocale(item.locale)?.label}</span>
                   {item.category && <span>{item.category}</span>}
                   {item.year && <span>{item.year}</span>}
                 </div>

@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { aboutDefaults, withCurrentAboutDefaults } from '@/lib/about-content';
 import { getTranslations, withCurrentEnglishAboutDefaults } from '@/lib/site-translations';
 import { localePath } from '@/lib/locales';
+import { getLocalizedContent, loadLocalizedRecord } from '@/lib/localized-content';
 import { SiteFooter, SiteHeader } from '@/components/site-chrome';
 
 export default function AboutPage({ locale = 'no' }) {
@@ -14,25 +15,52 @@ export default function AboutPage({ locale = 'no' }) {
   const [content, setContent] = useState(defaults);
   useEffect(() => {
     if (!supabase) return;
-    supabase.from('site_content').select('content').eq('id', 2).maybeSingle().then(({ data, error }) => {
-      if (error || !data?.content) return;
-      setContent(locale === 'no'
-        ? withCurrentAboutDefaults(data.content)
-        : {
-          ...translated,
-          hero_image: data.content.hero_image || translated.hero_image,
-          story_image: data.content.story_image || translated.story_image,
-          nature_image: data.content.nature_image || translated.nature_image,
-          ...(locale === 'en' && {
-            closing_title: data.content.en_closing_title || translated.closing_title,
-            closing_paragraphs: [
-              data.content.en_closing_paragraph_1 || translated.closing_paragraphs[0],
-              withCurrentEnglishAboutDefaults(data.content).en_closing_paragraph_2 || translated.closing_paragraphs[1],
-            ],
-          }),
+    loadLocalizedRecord(supabase, 2, locale, {
+      legacyFields: [
+        'eyebrow', 'title', 'lead', 'story_title', 'story', 'areas',
+        'nature_title', 'nature_text', 'closing_title', 'closing_paragraphs',
+        'closing_text',
+      ],
+      sharedFields: ['hero_image', 'story_image', 'nature_image'],
+      alwaysFields: locale === 'en'
+        ? ['en_closing_title', 'en_closing_paragraph_1', 'en_closing_paragraph_2']
+        : [],
+    }).then(({ data, error }) => {
+      if (error) {
+        console.error(error);
+        return;
+      }
+      if (!data?.content) return;
+
+      const localizedContent = getLocalizedContent(
+        data.content,
+        locale,
+        defaults,
+        ['hero_image', 'story_image', 'nature_image'],
+      );
+
+      if (locale === 'no') {
+        setContent(withCurrentAboutDefaults(localizedContent));
+        return;
+      }
+
+      const hasEnglishTranslation = Object.keys(data.content.translations?.en || {}).length > 0;
+      if (locale === 'en' && !hasEnglishTranslation) {
+        const englishLegacy = withCurrentEnglishAboutDefaults(data.content);
+        setContent({
+          ...localizedContent,
+          closing_title: data.content.en_closing_title || translated.closing_title,
+          closing_paragraphs: [
+            data.content.en_closing_paragraph_1 || translated.closing_paragraphs[0],
+            englishLegacy.en_closing_paragraph_2 || translated.closing_paragraphs[1],
+          ],
         });
+        return;
+      }
+
+      setContent(localizedContent);
     });
-  }, [locale, translated]);
+  }, [defaults, locale, translated]);
   const labels = translated.labels;
   const path = page => localePath(locale, page);
   const picture = (url, alt, className = '') => url ? <img src={url} alt={alt} className={`w-full h-full object-cover ${className}`} /> : <div aria-label={alt} className={`w-full h-full bg-[var(--brand-natural-sand)] ${className}`} />;

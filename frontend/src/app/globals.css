@@ -548,14 +548,27 @@ a.dashboard-card:hover {
 .work-hero-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 28px;
+  gap: 0;
   margin-top: 35px;
   font-size: 14px;
+  border-bottom: 1px solid var(--brand-natural-sand);
 }
 
-.work-hero-links a:first-child {
-  border-bottom: 1px solid var(--brand-deep-forest);
-  padding-bottom: 7px;
+.work-hero-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+}
+
+.work-hero-links a:first-child,
+.work-hero-links a:hover {
+  border-bottom-color: var(--brand-deep-forest);
+}
+
+.work-section[id] {
+  scroll-margin-top: 24px;
 }
 
 .work-hero-decoration {
