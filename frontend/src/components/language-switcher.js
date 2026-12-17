@@ -12,7 +12,6 @@ import {
   publicLocales,
 } from '@/lib/locales';
 import { getTranslations } from '@/lib/site-translations';
-import { getAdminTranslations } from '@/lib/admin-translations';
 
 export default function LanguageSwitcher({ adminOnly = false }) {
   const pathname = usePathname();
@@ -20,10 +19,22 @@ export default function LanguageSwitcher({ adminOnly = false }) {
   const isAdminRoute = pathname.startsWith('/admin');
   const pathLocale = getPublicLocale(pathname.split('/').filter(Boolean)[0])?.code;
   const [adminLocale, setAdminLocale] = useState('en');
+  const [adminLanguageLabel, setAdminLanguageLabel] = useState('Language');
   const currentLocale = isAdminRoute ? adminLocale : pathLocale || 'en';
-  const label = isAdminRoute
-    ? getAdminTranslations(currentLocale).common.language
-    : getTranslations(currentLocale).common.language;
+  const label = isAdminRoute ? adminLanguageLabel : getTranslations(currentLocale).common.language;
+
+  useEffect(() => {
+    if (!isAdminRoute) return undefined;
+    let active = true;
+    import('@/lib/admin-translations')
+      .then(({ getAdminTranslations }) => {
+        if (active) setAdminLanguageLabel(getAdminTranslations(currentLocale).common.language);
+      })
+      .catch(error => console.error(error));
+    return () => {
+      active = false;
+    };
+  }, [currentLocale, isAdminRoute]);
 
   useEffect(() => {
     if (!isAdminRoute) return undefined;
