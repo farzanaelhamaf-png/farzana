@@ -102,6 +102,11 @@ export default function PerspectiveArticlePage({ locale, articleId }) {
               {article.year && <span>{article.year}</span>}
             </div>
           </header>
+          {article.featured_image && (
+            <figure className="opinion-article-feature">
+              <img src={article.featured_image} alt="" />
+            </figure>
+          )}
           <MarkdownArticle
             markdown={article.body}
             lang={localeInfo?.lang}

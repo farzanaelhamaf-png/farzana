@@ -9,6 +9,7 @@ import { getAdminTranslations } from "@/lib/admin-translations";
 import { adminPath, useAdminLocaleState } from "@/lib/admin-locale";
 import { getLocale, localePath } from "@/lib/locales";
 import MarkdownArticle from "@/components/markdown-article";
+import { isHeicImage, prepareImageFile } from "@/lib/heic-upload";
 import {
   getLocalizedContent,
   getPerspectiveArticles,
@@ -231,7 +232,7 @@ export default function WorkAdmin() {
       {
         id: crypto.randomUUID(),
         translations: {
-          [locale]: { category: "", year: "", title: "", description: "", body: "", link: "" },
+          [locale]: { category: "", year: "", title: "", description: "", body: "", link: "", featured_image: "" },
         },
       },
     ]);
@@ -243,7 +244,7 @@ export default function WorkAdmin() {
         ...article,
         translations: {
           ...article.translations,
-          [locale]: { category: "", year: "", title: "", description: "", body: "", link: "" },
+          [locale]: { category: "", year: "", title: "", description: "", body: "", link: "", featured_image: "" },
         },
       }
       : article));
@@ -257,6 +258,44 @@ export default function WorkAdmin() {
           ...article.translations,
           [locale]: { ...article.translations[locale], [field]: value },
         },
+      }
+
+      async function uploadArticleImage(articleId, file) {
+        if (!file || !supabase) return;
+        if (!file.type.startsWith("image/") && !isHeicImage(file)) {
+          setStatus(ui.uploadTypes || "Choose an image file.");
+          return;
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          setStatus(ui.imageTooLarge || "Image must be smaller than 8 MB.");
+          return;
+        }
+
+        setBusy(true);
+        setStatus(ui.uploading || "Uploading image …");
+        try {
+          const prepared = await prepareImageFile(file);
+          if (prepared.size > 8 * 1024 * 1024) throw new Error(ui.convertedTooLarge || "Converted image is too large.");
+          const extension = prepared.type === "image/png"
+            ? "png"
+            : prepared.type === "image/webp"
+              ? "webp"
+              : "jpg";
+          const path = `articles/${articleId}-${Date.now()}.${extension}`;
+          const { error } = await supabase.storage
+            .from("site-images")
+            .upload(path, prepared, { upsert: false, contentType: prepared.type });
+          if (error) throw error;
+          const { data } = supabase.storage.from("site-images").getPublicUrl(path);
+          if (data?.publicUrl) {
+            updateArticle(articleId, "featured_image", data.publicUrl);
+            setStatus(ui.imageUploaded || "Image uploaded.");
+          }
+        } catch (error) {
+          setStatus(`${ui.uploadFailed || "Image upload failed"}: ${error.message}`);
+        } finally {
+          setBusy(false);
+        }
       }
       : article));
   }
@@ -547,6 +586,27 @@ export default function WorkAdmin() {
                 ) : (
                   <>
                     <p className="mb-4 text-sm text-stone-600">{ui.translationSaved}</p>
+                    <div className="mb-6">
+                      <label className="mb-2 block text-sm font-medium">
+                        {ui.featuredImage || "Featured image"}
+                      </label>
+                      {translation.featured_image && (
+                        <img
+                          src={translation.featured_image}
+                          alt=""
+                          className="mb-3 max-h-64 w-full rounded object-cover"
+                        />
+                      )}
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+                        disabled={busy}
+                        onChange={event => {
+                          uploadArticleImage(article.id, event.target.files?.[0]);
+                          event.target.value = "";
+                        }}
+                      />
+                    </div>
                     {["category", "year", "title", "description", "body", "link"].map(field => {
                       const label = field === "description"
                         ? ui.shortDescription

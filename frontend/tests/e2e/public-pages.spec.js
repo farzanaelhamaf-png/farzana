@@ -104,6 +104,7 @@ test("Legacy long descriptions open as full Pashto articles", async ({ page }) =
         title: "د یوه اساسي حق په اړه",
         description: "### د مقالې لومړۍ برخه\n\n" + "دا یوه اوږده مقاله ده. ".repeat(35),
         link: "",
+        featured_image: "https://example.com/afghan-girls-education.webp",
       },
     },
   }];
@@ -113,6 +114,8 @@ test("Legacy long descriptions open as full Pashto articles", async ({ page }) =
 
   await expect(page).toHaveURL(/\/ps\/perspectives\/legacy-pashto-article$/);
   await expect(page.getByRole("heading", { name: "د یوه اساسي حق په اړه", level: 1 })).toBeVisible();
+  await expect(page.locator(".opinion-article-feature img"))
+    .toHaveAttribute("src", "https://example.com/afghan-girls-education.webp");
   await expect(page.getByRole("heading", { name: "د مقالې لومړۍ برخه", level: 3 })).toBeVisible();
 });
 
